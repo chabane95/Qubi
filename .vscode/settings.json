@@ -1,0 +1,8 @@
+{
+  "files.associations": {
+    "string_view": "c",
+    "array": "c",
+    "string": "c",
+    "span": "c"
+  }
+}
