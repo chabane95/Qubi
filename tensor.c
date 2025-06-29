@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 // Also Ziel ist eine Tensorklase sauber zu definieren. 
 /*
@@ -82,6 +83,35 @@ double tensor_get(const Tensor *T, const size_t *idx) {
         offset += idx[k] * T->strides[k];
     return T->data[offset];
 }
+void printTensor(const Tensor *T){
+    // prod^n-1 _ k=0 shape[k]
+    size_t total = 1;
+    for (size_t k = 0; k < T->rank; k++){ 
+        total *= T->shape[k];
+    }
+    // ausgeben als flachen tensor.
+    printf("T = [");
+    for (int i=0; i<total; i++){
+        printf("%g, ", T->data[i]);  // %g -> double
+    }
+    printf("]\n");
+
+    // spezial ausgabe, rank=2;
+    if (T->rank==2){
+        size_t rows = T->shape[0];
+        size_t cols = T->shape[1];
+        size_t idx[2];
+        printf("\nMatrix Notation:\n");
+        printf("T = [\n");
+        for(idx[0] = 0; idx[0] < rows; ++idx[0]){
+            for(idx[1] = 0; idx[1] < cols; ++idx[1]){
+                printf("%g ", tensor_get(T, idx));
+            }
+            printf("\t \n");
+        }
+        printf("]\n");
+    }
+}
 
 // Freigabe aller Ressourcen
 void tensor_free(Tensor *T) {
@@ -96,7 +126,9 @@ void tensor_free(Tensor *T) {
 // ---------------------------------------------------------------
 
 // Vektor-Addition: w = u + v
-void vec_add(size_t n, const double *u, const double *v, double *w);
+void vec_add(size_t n, const double *u, const double *v, double *w){
+    //for (int i=0; i <n; i++){}
+}
 
 // Skalares Vector-Scaling: w = alpha * u
 void vec_scale(size_t n, double alpha, const double *u, double *w);
@@ -116,55 +148,36 @@ void mat_mat_mul(size_t m, size_t k, size_t n,
 void mat_transpose(size_t m, size_t n,
                    const double *A, double *B);
 
-// LU–Zerlegung mit Pivotisierung: A -> L+U in-place, pivots in p[]
-int lu_decompose(size_t n, double *A, size_t *p);
 
-// Lösen mittels LU: nutzt L,U und Pivot p aus lu_decompose
-void lu_solve(size_t n, const double *LU, const size_t *p,
-              const double *b, double *x);
 
 
 
 int main(void) {
-    // Beispiel: 2×3-Matrix
-    size_t shape[2] = {2, 3};
+    double init_vals[4] = {
+        1., 2.,
+        3., 3.
+    };
+    size_t shape[2] = {2,2};
     Tensor *A = tensor_create(2, shape);
-
-    // Fülle A(i,j) = i*10 + j
-    size_t idx[2];
-    for (idx[0] = 0; idx[0] < shape[0]; ++idx[0]) {
-        for (idx[1] = 0; idx[1] < shape[1]; ++idx[1]) {
-            tensor_set(A, idx, idx[0] * 10 + idx[1]);
-        }
-    }
-
-    // Ausgabe: Strides, flaches Array und Matrix-Form
-    printf("Rank: %zu\n", A->rank);
-    printf("Shape: [");
-    for (size_t k = 0; k < A->rank; ++k)
-        printf("%zu%s", A->shape[k], k+1<A->rank?", ":"");
-    printf("]\n");
-
-    printf("Strides: [");
-    for (size_t k = 0; k < A->rank; ++k)
-        printf("%zu%s", A->strides[k], k+1<A->rank?", ":"");
-    printf("]\n");
-
-    // Flache Darstellung
     size_t total = shape[0] * shape[1];
-    printf("Flat data: ");
-    for (size_t i = 0; i < total; ++i)
-        printf("%.0f ", A->data[i]);
-    printf("\n");
-
-    // Matrizendarstellung
-    printf("Matrix A:\n");
-    for (idx[0] = 0; idx[0] < shape[0]; ++idx[0]) {
-        for (idx[1] = 0; idx[1] < shape[1]; ++idx[1]) {
-            printf("%.0f ", tensor_get(A, idx));
-        }
-        printf("\n");
-    }
+    memcpy(A->data, init_vals, total * sizeof *A->data);
+    
+    printTensor(A);
+    // Flache Darstellung
+    //size_t total = shape[0] * shape[1];
+    //printf("Flat data: ");
+    //for (size_t i = 0; i < total; ++i)
+    //    printf("%.0f ", A->data[i]);
+    //printf("\n");
+//
+    //// Matrizendarstellung
+    //printf("Matrix A:\n");
+    //for (idx[0] = 0; idx[0] < shape[0]; ++idx[0]) {
+    //    for (idx[1] = 0; idx[1] < shape[1]; ++idx[1]) {
+    //        printf("%.0f ", tensor_get(A, idx));
+    //    }
+    //    printf("\n");
+    //}
 
     tensor_free(A);
     return 0;

@@ -1,8 +1,10 @@
 {
   "files.associations": {
-    "string_view": "c",
-    "array": "c",
-    "string": "c",
-    "span": "c"
-  }
+      "string_view": "c",
+      "array": "c",
+      "string": "c",
+      "span": "c"
+  },
+  "C_Cpp.default.cppStandard": "c++20",
+  "C_Cpp.default.cStandard": "c17"
 }
