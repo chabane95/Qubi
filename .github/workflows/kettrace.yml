@@ -1,0 +1,24 @@
+name: KetTrace
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build with the C standard and math libraries
+        run: |
+          mkdir -p build
+          cc -std=c17 -O2 -Wall -Wextra -Wpedantic -Werror src/kettrace.c src/qubit.c src/kettrace_qasm.c src/kettrace_verify.c -lm -o build/kettrace
+          cc -std=c17 -O2 -Wall -Wextra -Wpedantic -Werror -Isrc test/kettrace_test.c src/qubit.c src/kettrace_qasm.c src/kettrace_verify.c -lm -o build/kettrace_test
+      - name: Check amplitudes and circuit equivalence
+        run: |
+          ./build/kettrace_test
+          ./build/kettrace verify examples/qft3.qasm examples/qft3-decomposed.qasm --json
+          status=0
+          ./build/kettrace verify examples/qft3.qasm examples/qft3-phase-error.qasm --json || status=$?
+          test "$status" -eq 1
