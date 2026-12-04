@@ -30,7 +30,7 @@ With 1,000 ideal shots, I can identify the sign in 95% of runs at a phase magnit
 
 With readout error rates of 0.5% for $0\to1$ and 1.5% for $1\to0$, the majority vote favors the positive phase by 0.00076 percentage points at the same angle and 1,000 shots. Random flips before readout, reversed on the recorded bits, bring both signs to 93.9189% success. If 1% of the requested flips fail independently, both signs fall to 93.3448%. [Phase-sign comparison](../README.md#which-phase-sign-does-asymmetric-readout-favor) · [Random bit flips](../README.md#removing-the-phase-sign-bias-with-random-bit-flips) · [Missed flips](../README.md#when-a-requested-flip-fails)
 
-When the same 1% chance of failure applies to all requested gates in a shot together, recovery is 93.7301%. The two models give the same error rate on any one bit. Next I want to prepare `000` and count how often two corrected bits are wrong together. [Independent and shared faults](../README.md#when-several-flips-fail-together)
+When the same 1% chance of failure applies to all requested gates in a shot together, recovery is 93.7301%. The two models give the same error rate on any one bit. I can distinguish them by preparing `000` and counting simultaneous errors on two bits. At 1% failure, two or more such errors in 1,000 shots flag the shared model in 73.28% of runs, with 2.13% false alarms under independent failures. Next I want to find the smallest shot count that raises detection to 95% while keeping false alarms at or below 5%. [Independent and shared faults](../README.md#when-several-flips-fail-together) · [Calibration on `000`](../README.md#counting-double-errors-on-000)
 
 ## Other circuits
 

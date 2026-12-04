@@ -376,6 +376,38 @@ Die Ausfälle verschiedener Messungen sind unabhängig. Für beide Phasenvorzeic
  \label{fig:ghz-shared-fault}
 \end{figure}
 
+\subsection{Fehlerpaare bei der Messung des Nullzustands}
+Qubi startet für jede Messung in $\ket{000}$. Alle drei Qubits werden in $Z$ ausgelesen. Vor der Auslese wird wie zuvor eine zufällige Flipmaske angefordert. Die Auswertung kehrt die angeforderten Flips auf den gemeldeten Bits um. Jede Eins im korrigierten Ergebnis ist damit ein Fehler. Wir wählen vorab das Paar $q[0],q[1]$. Beide Bits sind genau bei den Bitfolgen $011$ und $111$ falsch, unabhängig vom Wert von $q[2]$.
+
+Für jedes Qubit beträgt die Fehlerwahrscheinlichkeit in beiden Modellen $\mu=(1-f)\bar e+f/2$, mit $\bar e=(e_{01}+e_{10})/2=0{,}01$. Bei unabhängigen Ausfällen sind auch die beiden Fehler unabhängig. Beim gemeinsamen Ausfall sind alle acht korrigierten Bitfolgen gleich wahrscheinlich, beim Ausbleiben des Ausfalls wirkt die symmetrische Auslese aus Gleichung~\eqref{eq:ghz-shared-channel}. Für die Wahrscheinlichkeit eines Fehlerpaars folgt
+\begin{equation}
+ p_{11,\mathrm{unabh}}=\mu^2,\qquad
+ p_{11,\mathrm{gem}}=(1-f)\bar e^2+f/4 .
+ \label{eq:zero-pair}
+\end{equation}
+Ihr Unterschied $p_{11,\mathrm{gem}}-\mu^2=f(1-f)(1/2-\bar e)^2$ ist die Kovarianz der beiden Fehlerindikatoren im gemeinsamen Modell. Sie ist für $0<f<1$ positiv und verschwindet an beiden Endpunkten. Hamilton et al.~\cite{hamilton} verwenden dieselbe Differenz zwischen Paarwahrscheinlichkeit und Produkt der Einzelwahrscheinlichkeiten zur Charakterisierung korrelierter Messfehler.
+
+Bei bekanntem $f$ zählen wir in $N=1000$ unabhängigen Messungen die Fehlerpaare $K$. Unter jedem Modell gilt $K\sim\mathrm{Bin}(N,p_{11})$ mit dem jeweiligen Wert aus Gleichung~\eqref{eq:zero-pair}. Wir verwerfen das Modell unabhängiger Ausfälle ab der kleinsten ganzen Zahl $k$, für die $P_{\mathrm{unabh}}(K\ge k)\le 0{,}05$ gilt (Abbildung~\ref{fig:zero-pair}). Die letzte Spalte gibt an, wie oft dieser Test den gemeinsamen Ausfallmechanismus erkennt, wenn er tatsächlich vorliegt.
+\begin{center}
+\begin{tabular}{rrrrrr}
+\toprule
+$f$ & $\mathbb E_{\mathrm{unabh}}[K]$ & $\mathbb E_{\mathrm{gem}}[K]$ & $k$ &
+Fehlalarm & Erkennungsrate \\
+\midrule
+$1\,\%$  & $0{,}222$ & $2{,}599$ & 2 & $2{,}13\,\%$ & $73{,}28\,\%$ \\
+$10\,\%$ & $3{,}481$ & $25{,}090$ & 8 & $2{,}58\,\%$ & $99{,}9982\,\%$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\newpage
+\begin{figure}[ht]
+ \centering
+ \includegraphics[width=.94\linewidth]{figures/zero-pair-errors.pdf}
+ \caption{Fehler auf den beiden vorab gewählten Bits $q[0],q[1]$ bei Eingabe $\ket{000}$. \textbf{a}~Die Linien geben die Wahrscheinlichkeiten aus Gleichung~\eqref{eq:zero-pair} an. Für die Symbole summiert die \href{https://github.com/chabane95/Qubi/blob/main/scripts/zero_pair_errors.py}{Auswertung} die Wahrscheinlichkeiten der korrigierten Ausgänge $011$ und $111$ aus den maskierten Schaltungen von Qubi. \textbf{b}~Binomialverteilungen der Anzahl $K$ dieser Fehlerpaare bei $f=10\,\%$ und $N=1000$. Ab acht Fehlerpaaren wird das Modell unabhängiger Ausfälle verworfen. Je eine aus den Bitfolgen von Qubi gezogene Stichprobe ergab vier Fehlerpaare bei unabhängigen und 25 bei gemeinsamen Ausfällen.}
+ \label{fig:zero-pair}
+\end{figure}
+
 \subsection{Gatter direkt auf den Amplituden}
 Für ein Ein-Qubit-Gatter $G=(g_{uv})$ auf Qubit $k$ setzen wir $m=2^k$. Zum Basisindex $j$ mit Zielbit null gehört der Partner $j+m$ mit Zielbit eins. Alle anderen Bits stimmen überein. Für jedes solche Paar gilt wie bei Jones et al.~\cite[Gl.~(1)]{quest}
 \begin{equation}
@@ -561,8 +593,8 @@ Pro Winkel und Reihengröße wurden 5000 Reihen mit den Einzelwahrscheinlichkeit
  \label{fig:shot-comparison}
 \end{figure}
 
-\begin{thebibliography}{13}\small
-\setlength{\itemsep}{1pt}
+\begin{thebibliography}{14}\small
+\setlength{\itemsep}{1pt}\setlength{\parskip}{0pt}
 \bibitem{nielsen} M. A. Nielsen und I. L. Chuang. \emph{Quantum Computation and Quantum Information}. 10th Anniversary Edition, Cambridge University Press, 2010. \href{https://doi.org/10.1017/CBO9780511976667}{doi:10.1017/CBO9780511976667}.
 \bibitem{yanofsky} N. S. Yanofsky und M. A. Mannucci. \emph{Quantum Computing for Computer Scientists}. Cambridge University Press, 2008. \href{https://doi.org/10.1017/CBO9780511813887}{doi:10.1017/CBO9780511813887}.
 \bibitem{ramsey} N. F. Ramsey. \emph{A Molecular Beam Resonance Method with Separated Oscillating Fields}. Phys. Rev. \textbf{78}, 695--699 (1950). \href{https://doi.org/10.1103/PhysRev.78.695}{doi:10.1103/PhysRev.78.695}.
@@ -570,6 +602,7 @@ Pro Winkel und Reihengröße wurden 5000 Reihen mit den Einzelwahrscheinlichkeit
 \bibitem{hamel} D. R. Hamel et al. \emph{Direct generation of three-photon polarization entanglement}. Nat. Photonics \textbf{8}, 801--807 (2014). \href{https://doi.org/10.1038/nphoton.2014.218}{doi:10.1038/nphoton.2014.218}.
 \bibitem{bravyi} S. Bravyi, S. Sheldon, A. Kandala, D. C. McKay und J. M. Gambetta. \emph{Mitigating measurement errors in multiqubit experiments}. Phys. Rev. A \textbf{103}, 042605 (2021). \href{https://doi.org/10.1103/PhysRevA.103.042605}{doi:10.1103/PhysRevA.103.042605}.
 \bibitem{smith} A. W. R. Smith, K. E. Khosla, C. N. Self und M. S. Kim. \emph{Qubit readout error mitigation with bit-flip averaging}. Sci. Adv. \textbf{7}, eabi8009 (2021). \href{https://doi.org/10.1126/sciadv.abi8009}{doi:10.1126/sciadv.abi8009}.
+\bibitem{hamilton} K. E. Hamilton, T. Kharazi, T. Morris, A. J. McCaskey, R. S. Bennink und R. C. Pooser. \emph{Scalable quantum processor noise characterization}. IEEE International Conference on Quantum Computing and Engineering (2020). \href{https://doi.org/10.1109/QCE49297.2020.00060}{doi:10.1109/QCE49297.2020.00060}.
 \bibitem{quest} T. Jones, A. Brown, I. Bush und S. Benjamin. \emph{QuEST and High Performance Simulation of Quantum Computers}. Sci. Rep. \textbf{9}, 10736 (2019). \href{https://doi.org/10.1038/s41598-019-47174-9}{doi:10.1038/s41598-019-47174-9}.
 \bibitem{qcec} L. Burgholzer und R. Wille. \emph{Advanced Equivalence Checking for Quantum Circuits}. IEEE Trans. Comput.-Aided Design Integr. Circuits Syst. \textbf{40}, 1810--1824 (2021). \href{https://doi.org/10.1109/TCAD.2020.3032630}{doi:10.1109/TCAD.2020.3032630}.
 \bibitem{qasm} A. W. Cross, L. S. Bishop, J. A. Smolin und J. M. Gambetta. \emph{Open Quantum Assembly Language}. 2017. \href{https://arxiv.org/abs/1707.03429}{arXiv:1707.03429}.

@@ -116,6 +116,16 @@ In the shared model, one fault can occur on each shot, independently of the thre
 
 On a shot with a shared fault, the detector sees none of the requested flips. Undoing the random mask then makes all eight corrected bit strings equally likely. The other shots retain their full noisy-readout signal. At failure probability $f$, the fraction of the original parity signal that survives is therefore $1-f$. With independent failures, each of the three factors loses contrast, giving $(1-f)^3$. The points use Qubi's eight masked circuits for each sign and the binomial probability of a correct majority. At $f=1\%$, this is **93.7301%** with a shared fault and **93.3448%** with independent failures. [All 13 failure rates](data/ghz-shared-flip-fault.csv) · [Calculation](scripts/ghz_shared_flip_fault.py)
 
+### Counting double errors on `000`
+
+I prepared `000`, measured in Z, and counted shots in which the two rightmost bits were both 1 after undoing the requested flips. Either `011` or `111` counts once. With a 10% failure probability per requested flip, each bit is wrong in **5.9%** of shots under either fault model. The two bits are wrong *together* in **0.3481%** of shots with independent failures and **2.509%** with a shared fault.
+
+At this rate I expect about **3.5** double errors in 1,000 shots under independence and **25.1** under shared faults. I drew 1,000 corrected bit strings from each Qubi distribution and counted **4** and **25** double errors, respectively. A shared fault makes the corrected word uniformly random, so the chosen pair is `11` in one quarter of those shots. The resulting excess of double errors vanishes at the two endpoints, where the models coincide.
+
+![Left, the probability of two wrong bits under independent and shared faults. Right, the distributions of double-error counts in 1,000 shots at 10% failure separate around the decision threshold of eight.](figures/zero-pair-errors.png)
+
+For each known failure rate, I set the count threshold so that independent failures raise a false alarm in at most 5% of runs. At **10% failure**, eight or more double errors flag the shared fault model, with a **2.58%** false-alarm probability and **99.998%** detection probability. At **1% failure**, two or more double errors give a **2.13%** false-alarm probability and **73.28%** detection probability. These are exact binomial probabilities for one fixed pair and 1,000 independent shots. [Zero-state circuit](examples/zero3.qasm) · [All 13 failure rates](data/zero-pair-errors.csv) · [Calculation](scripts/zero_pair_errors.py)
+
 ## The three-qubit Fourier circuit
 
 I compared the quantum Fourier transform (QFT) with a decomposition of the same circuit. They agree up to a global phase. Changing one controlled phase angle in the original from π/4 to π/8 gives the following result for input `001`. [QFT](examples/qft3.qasm) · [Decomposition](examples/qft3-decomposed.qasm) · [Circuit with the angle error](examples/qft3-phase-error.qasm)
@@ -166,6 +176,7 @@ The lines give the calculation. Each point summarizes 5,000 simulated runs. At a
 - [x] Test whether random bit flips before readout, reversed in software, remove the preference for one phase sign.
 - [x] Measure how often the phase sign is recovered when a requested bit flip sometimes fails.
 - [x] Compare independent flip failures with a single fault that skips every requested flip in the same shot.
-- [ ] Prepare `000` and test whether errors on a pair of recorded bits distinguish the two fault models.
+- [x] Prepare `000` and test whether errors on a pair of recorded bits distinguish the two fault models.
+- [ ] Find the minimum number of calibration shots for 95% detection at a 1% flip-failure rate, with at most 5% false alarms.
 
 [Project article](https://doktorchabane.org/blog/qubi-quantenschaltungen/) · [Theory and practice (PDF, in German)](docs/Theorie-und-Praxis.pdf) · [LaTeX source](docs/Theorie-und-Praxis.tex)
