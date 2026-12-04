@@ -256,6 +256,44 @@ Mit Auslesefehler ergeben 1000 Messungen am festen Winkel $93{,}9189\,\%$ richti
  \label{fig:ghz-readout-shots}
 \end{figure}
 
+\subsection{Verschiedene Fehlerraten für Null und Eins}
+Wir vergleichen die beiden Phasen $+a_0$ und $-a_0$ bei je 1000 Messungen. Für jedes der drei Qubits sei $e_{01}$ die Wahrscheinlichkeit, eine Null als Eins zu lesen, und $e_{10}$ die Wahrscheinlichkeit für den umgekehrten Fehler. Die Auslesefehler sind weiterhin unabhängig~\cite[Gl.~(5)]{bravyi}. Der Mittelwert $(e_{01}+e_{10})/2$ bleibt bei $1\,\%$. Da jedes einzelne $YXX$-Bit gleich häufig null und eins ist, bleibt damit auch der erwartete Anteil falsch gelesener Bits gleich.
+
+Mit $s=+1$ für das ideale Bit 0 und $s=-1$ für das ideale Bit 1 hat der gemeldete Eigenwert $\tilde s$ die bedingten Mittelwerte $1-2e_{01}$ bzw.\ $-1+2e_{10}$. Zusammengefasst gilt
+\begin{equation}
+ \mathbb{E}[\tilde s\mid s]=c\,s+\delta,\qquad
+ c=1-e_{01}-e_{10},\qquad \delta=e_{10}-e_{01}.
+ \label{eq:ghz-asym-bit}
+\end{equation}
+Summiert man in Gleichung~\eqref{eq:ghz-y-outcomes} über den Ausgang eines beliebigen Qubits, so haben die vier möglichen Ergebnisse der beiden anderen Qubits jeweils Wahrscheinlichkeit $1/4$. Alle Einzelmittelwerte und alle Zweierkorrelationen verschwinden. Beim Mitteln des Produkts der drei bedingten Mittelwerte bleiben deshalb nur zwei Terme übrig:
+\begin{equation}
+ \langle S_{\mathrm{aus}}\rangle_\varphi
+ =\left\langle\prod_{j=0}^2(c\,s_j+\delta)\right\rangle_\varphi
+ =c^3\sin\varphi+\delta^3 .
+ \label{eq:ghz-asym-parity}
+\end{equation}
+Die Dämpfung $c^3=0{,}98^3$ ist für alle untersuchten Fehlerpaare gleich. Der Zusatz $\delta^3$ verschiebt die mittlere Parität für beide Phasen in dieselbe Richtung. Für $+a$ zählt eine gerade Parität als richtig, für $-a$ eine ungerade. Entsprechend lauten die Wahrscheinlichkeiten einer richtigen Einzelparität und einer richtigen Mehrheitsentscheidung
+\begin{equation}
+ p_\pm(a)=\tfrac12\bigl(1+c^3\sin a\pm\delta^3\bigr),
+ \qquad D_\pm(a)=B_{1000}\bigl(p_\pm(a)\bigr),
+ \label{eq:ghz-asym-vote}
+\end{equation}
+wobei $B_{1000}$ aus Gleichung~\eqref{eq:readout-shots} den Gleichstand mit halbem Gewicht zählt.
+
+Bei $e_{01}=0{,}5\,\%$ und $e_{10}=1{,}5\,\%$ liefert die Rechnung für $+a_0$ eine Erfolgswahrscheinlichkeit von $93{,}91931\,\%$, für $-a_0$ von $93{,}91854\,\%$. Die Differenz beträgt rund $0{,}000763$ Prozentpunkte. Vertauscht man die Fehlerraten, vertauschen sich die beiden Ergebnisse (Abbildung~\ref{fig:ghz-readout-asymmetry}). Die zugehörigen 95\,\%-Grenzen erhält man aus $p_\pm(a_{95,\pm})=(1+\sin a_0)/2$:
+\begin{equation}
+ a_{95,\pm}=\arcsin\!\left(\frac{\sin a_0\mp\delta^3}{c^3}\right),\qquad
+ (a_{95,+},a_{95,-})\simeq(3{,}166643^\circ,\,3{,}166765^\circ).
+ \label{eq:ghz-asym-threshold}
+\end{equation}
+
+\begin{figure}[ht]
+ \centering
+ \includegraphics[width=.90\linewidth]{figures/ghz-readout-asymmetry.pdf}
+ \caption{Erfolgswahrscheinlichkeit bei 1000 Messungen für $+a_0$ (Kreise) und $-a_0$ (Dreiecke). Die horizontale Linie zeigt den gemeinsamen Wert bei $e_{01}=e_{10}=1\,\%$ ($93{,}91893\,\%$). Die Kurven folgen aus Gleichung~\eqref{eq:ghz-asym-vote}. Für die Punkte wird der Auslesekanal auf die acht $YXX$-Wahrscheinlichkeiten von Qubi angewendet. Die \href{https://github.com/chabane95/Qubi/blob/main/scripts/ghz_readout_asymmetry.py}{Auswertung} bestimmt daraus die Wahrscheinlichkeit einer richtigen Mehrheit für jedes Vorzeichen.}
+ \label{fig:ghz-readout-asymmetry}
+\end{figure}
+
 \subsection{Gatter direkt auf den Amplituden}
 Für ein Ein-Qubit-Gatter $G=(g_{uv})$ auf Qubit $k$ setzen wir $m=2^k$. Zum Basisindex $j$ mit Zielbit null gehört der Partner $j+m$ mit Zielbit eins. Alle anderen Bits stimmen überein. Für jedes solche Paar gilt wie bei Jones et al.~\cite[Gl.~(1)]{quest}
 \begin{equation}

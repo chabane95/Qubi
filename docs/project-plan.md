@@ -28,7 +28,7 @@ With a relative phase $\varphi$ between $\lvert000\rangle$ and $\lvert111\rangle
 
 With 1,000 ideal shots, I can identify the sign in 95% of runs at a phase magnitude of 2.9803°. Independent, symmetric readout errors of 1% per qubit move this threshold to 3.1667°. Holding the phase magnitude at the **unrounded** ideal threshold for 1,000 shots (about 2.98030332994682°), the noisy model needs **1,129 shots**, or 129 more (+12.9%). At 1,128 shots the success probability is 94.9926%. One more shot raises it to 95.0077%. [Readout error per qubit](../README.md#one-percent-readout-error-per-qubit) · [The minimum shot count](../README.md#how-many-shots-recover-the-ideal-threshold)
 
-Next I want to give `0` and `1` different readout error rates. I will compare the probability of identifying $+a$ correctly with the probability of identifying $-a$ correctly at the same phase magnitude. [Progress](../README.md#progress)
+With readout error rates of 0.5% for $0\to1$ and 1.5% for $1\to0$, the majority vote favors the positive phase by 0.00076 percentage points at the same angle and 1,000 shots. Exchanging the rates favors the negative phase by the same amount. Next I want to apply random bit flips just before readout, undo them on the recorded bits, and check whether both signs recover the symmetric-readout result. [Phase-sign comparison](../README.md#which-phase-sign-does-asymmetric-readout-favor) · [Bit-flip averaging](https://doi.org/10.1126/sciadv.abi8009)
 
 ## Other circuits
 

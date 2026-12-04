@@ -74,6 +74,20 @@ I fixed the phase magnitude at the unrounded ideal threshold for 1,000 shots, ab
 
 A fair tie-break gives adjacent odd and even shot counts the same success probability. This is why 1,129 and 1,130 shots give the same result. It also explains why 999 ideal shots already match the original 1,000-shot reference. [Data](data/ghz-readout-shots.csv) · [Analysis](scripts/ghz_readout_shots.py)
 
+### Which phase sign does asymmetric readout favor?
+
+I kept the average readout error at 1% per qubit and varied how often a true 0 is recorded as 1 and vice versa. Each run uses 1,000 independent YXX measurements at the same phase magnitude as before, $a_0\approx2.98030333^\circ$. The table gives the binomial probability that the majority vote identifies the prepared sign, with a fair coin toss for a tie.
+
+| True 0 read as 1 | True 1 read as 0 | Correct for $+a_0$ | Correct for $-a_0$ |
+|---:|---:|---:|---:|
+| 0.5% | 1.5% | 93.9193% | 93.9185% |
+| 1.0% | 1.0% | 93.9189% | 93.9189% |
+| 1.5% | 0.5% | 93.9185% | 93.9193% |
+
+![The two sign probabilities cross at 93.91893% when both error rates are 1%. As the 1-to-0 rate increases along the bottom axis, the 0-to-1 rate decreases along the top axis.](figures/ghz-readout-asymmetry.png)
+
+The curves give the analytical prediction. The circles and triangles use the eight YXX outcome probabilities from Qubi. When a 1 is more often mistaken for a 0, even parity is slightly more likely and the vote favors the positive phase. The gap in the first row is only **0.00076 percentage points**. In the ideal YXX outcomes each bit is unbiased and every pair is uncorrelated. The offset in their mean product is therefore the **cube** of the difference between the two error rates. [All 17 rate pairs](data/ghz-readout-asymmetry.csv) · [Calculation](scripts/ghz_readout_asymmetry.py)
+
 ## The three-qubit Fourier circuit
 
 I compared the quantum Fourier transform (QFT) with a decomposition of the same circuit. They agree up to a global phase. Changing one controlled phase angle in the original from π/4 to π/8 gives the following result for input `001`. [QFT](examples/qft3.qasm) · [Decomposition](examples/qft3-decomposed.qasm) · [Circuit with the angle error](examples/qft3-phase-error.qasm)
@@ -120,6 +134,7 @@ The lines give the calculation. Each point summarizes 5,000 simulated runs. At a
 - [x] Read out the sign of the GHZ phase with YXX and find the 95% threshold for 1,000 shots.
 - [x] Compare ideal readout with 1% readout error per qubit.
 - [x] Find the minimum shot count needed to recover the ideal phase threshold with 1% readout error.
-- [ ] Compare the two phase signs when a 0 and a 1 have different readout error rates.
+- [x] Compare the two phase signs when a 0 and a 1 have different readout error rates.
+- [ ] Test whether random bit flips before readout, reversed in software, remove the preference for one phase sign.
 
 [Project article](https://doktorchabane.org/blog/qubi-quantenschaltungen/) · [Theory and practice (PDF, in German)](docs/Theorie-und-Praxis.pdf) · [LaTeX source](docs/Theorie-und-Praxis.tex)

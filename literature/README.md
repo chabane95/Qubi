@@ -18,7 +18,7 @@
 
 ## Numerical simulation and circuit comparison
 
-**Sergey Bravyi et al., *Mitigating measurement errors in multiqubit experiments* (2021).** For independent readout errors, the authors write the register's transition matrix as a tensor product of single-qubit matrices. Qubi's GHZ example uses the symmetric case, with a 1% chance of recording a 0 as a 1 or a 1 as a 0. [Physical Review A](https://doi.org/10.1103/PhysRevA.103.042605) · [Readout errors in Qubi](../README.md#one-percent-readout-error-per-qubit)
+**Sergey Bravyi et al., *Mitigating measurement errors in multiqubit experiments* (2021).** Equation (5) assigns separate probabilities to recording a 0 as a 1 and a 1 as a 0. For independent errors, the register's transition matrix is the tensor product of the single-qubit matrices. Qubi applies this model to the eight GHZ outcomes and compares the two phase signs at the same average error rate. [Physical Review A](https://doi.org/10.1103/PhysRevA.103.042605) · [Asymmetric readout in Qubi](../README.md#which-phase-sign-does-asymmetric-readout-favor)
 
 **Tyson Jones, Anna Brown, Ian Bush and Simon C. Benjamin, *QuEST and High Performance Simulation of Quantum Computers* (2019).** Equation (1) identifies the pair of amplitudes that a single-qubit gate updates together. Qubi uses the same index calculation in its C loop. The paper also examines how memory requirements and data transfer limit simulations of larger registers. [Scientific Reports](https://doi.org/10.1038/s41598-019-47174-9) · [The gate implementation in C](../src/qubit.c)
 

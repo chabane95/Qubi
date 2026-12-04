@@ -16,23 +16,45 @@ from ghz_sign_stats import success_probability, threshold_radians
 ERRORS = (0.0, 0.01)
 
 
-def readout(ideal, error):
+def readout(ideal, error, error_1_to_0=None):
+    """Apply independent bit flips. A single rate gives symmetric readout."""
+    error_0_to_1 = error
+    if error_1_to_0 is None:
+        error_1_to_0 = error_0_to_1
+    if not (0 <= error_0_to_1 <= 1 and 0 <= error_1_to_0 <= 1):
+        raise ValueError("Readout error probabilities must lie in [0, 1].")
+    # Rows are the actual bit, columns the reported bit (0, 1 in both).
+    transition = ((1 - error_0_to_1, error_0_to_1), (error_1_to_0, 1 - error_1_to_0))
     observed = {}
     for index in range(8):
         measured = f"{index:03b}"
         total = 0.0
         for actual, p in ideal.items():
-            # Each differing bit was flipped during readout. All matching bits were read correctly.
-            flips = sum(a != b for a, b in zip(actual, measured))
-            total += p * error**flips * (1 - error)**(3 - flips)
+            weight = math.prod(transition[int(a)][int(b)] for a, b in zip(actual, measured))
+            total += p * weight
         observed[measured] = total
     return observed
 
 
+def theory_success(phase, error_0_to_1, error_1_to_0):
+    """Conditional majority-vote success at +phase and -phase, in radians (1,000 shots)."""
+    contrast = (1 - (error_0_to_1 + error_1_to_0))**3
+    # The single- and two-qubit means vanish in YXX. Only the three-bit bias survives.
+    bias = (error_1_to_0 - error_0_to_1)**3
+    signal = contrast * math.sin(phase)
+    return (success_probability((1 + signal + bias) / 2),
+            success_probability((1 + signal - bias) / 2))
+
+
 def model(angle_deg, error):
-    contrast = (1 - 2 * error)**3
-    p_correct = (1 + contrast * math.sin(math.radians(angle_deg))) / 2
-    return success_probability(p_correct)
+    return theory_success(math.radians(angle_deg), error, error)[0]
+
+
+def phase_distributions(ghz, phase, circuit):
+    """Qubi outcome probabilities in YXX at the two signs of a phase magnitude."""
+    plus = probabilities(ghz + f"\nrz({phase:.17g}) q[0];", "YXX", circuit)
+    minus = probabilities(ghz + f"\nrz({-phase:.17g}) q[0];", "YXX", circuit)
+    return plus, minus
 
 
 def simulate(angles):
@@ -41,9 +63,7 @@ def simulate(angles):
     with TemporaryDirectory() as directory:
         circuit = Path(directory) / "readout.qasm"
         for angle in angles:
-            phi = math.radians(angle)
-            plus = probabilities(ghz + f"\nrz({phi:.17g}) q[0];", "YXX", circuit)
-            minus = probabilities(ghz + f"\nrz({-phi:.17g}) q[0];", "YXX", circuit)
+            plus, minus = phase_distributions(ghz, math.radians(angle), circuit)
             for error in ERRORS:
                 # Even parity favors +a and odd parity favors −a. Average over the two
                 # equally likely signs after computing the majority-vote probabilities.
