@@ -24,7 +24,7 @@
   Überarbeitete Fassung vom 4.~Dezember 2026}
 \end{center}
 \begin{abstract}
-Qubi simuliert in C17 reine Quantenzustände und vergleicht unitäre Schaltungen mit bis zu acht Qubits. Eine Phasendrehung zwischen zwei Hadamard-Gattern ergibt die Interferenzkurve $P(1)=\sin^2(\theta/2)$. Beim Bell-Paar stimmen beide $X$-Ergebnisse stets überein. Beim GHZ-Zustand bestimmt die relative Phase $\varphi$ die Dreierkorrelation $\langle X\otimes X\otimes X\rangle=\cos\varphi$. Bei der Drei-Qubit-Fouriertransformation bleiben für die Eingabe $\ket{001}$ trotz eines Winkelfehlers von $-22{,}5^\circ$ alle acht Wahrscheinlichkeiten bei $1/8$. Nach der idealen Rücktransformation erscheint $\ket{101}$ mit $3{,}806\,\%$ Wahrscheinlichkeit. Im rauschfreien Modell sinkt die 95\,\%-Nachweisgrenze von $19{,}78^\circ$ bei 100 auf $1{,}98^\circ$ bei 10\,000 Messungen.
+Qubi simuliert in C17 reine Quantenzustände und vergleicht unitäre Schaltungen mit bis zu acht Qubits. Eine Phasendrehung zwischen zwei Hadamard-Gattern ergibt die Interferenzkurve $P(1)=\sin^2(\theta/2)$. Beim Bell-Paar stimmen beide $X$-Ergebnisse stets überein. Die GHZ-Phase $\varphi$ bestimmt zwei Dreierkorrelationen, $\langle XXX\rangle=\cos\varphi$ und $\langle YXX\rangle=\sin\varphi$. Die zweite erlaubt eine Vorzeichenentscheidung. Bei der Drei-Qubit-Fouriertransformation bleiben für die Eingabe $\ket{001}$ trotz eines Winkelfehlers von $-22{,}5^\circ$ alle acht Wahrscheinlichkeiten bei $1/8$. Nach der idealen Rücktransformation erscheint $\ket{101}$ mit $3{,}806\,\%$ Wahrscheinlichkeit. Im rauschfreien Modell sinkt die 95\,\%-Nachweisgrenze von $19{,}78^\circ$ bei 100 auf $1{,}98^\circ$ bei 10\,000 Messungen.
 \end{abstract}
 
 \section{Ein Qubit und die Rolle der Phase}
@@ -174,6 +174,44 @@ Bei $\varphi=\pi/2$ hat jedes der acht Tripel die Wahrscheinlichkeit $1/8$. Beid
    {\includegraphics[width=.88\linewidth]{ghz-phase.png}}
  \caption{Dreierkorrelation nach einer $R_z(\varphi)$-Rotation auf $q[0]$. Für jeden der 25 Winkel $\varphi=k\pi/12$ mit $k=0,\ldots,24$ wurde die Differenz der Paritätswahrscheinlichkeiten aus allen acht Ausgängen des C-Simulators berechnet (Kreise). Die größte Abweichung von $\cos\varphi$ (Linie) beträgt bei Verwendung der gerundeten Programmausgabe $1{,}8\cdot10^{-9}$.}
  \label{fig:ghz-phase}
+\end{figure}
+
+\subsection{Das Vorzeichen der GHZ-Phase}
+Nach Gleichung~\eqref{eq:ghz-phase-outcomes} hat jedes der acht $XXX$-Ergebnisse für die Phasen $+\varphi$ und $-\varphi$ dieselbe Wahrscheinlichkeit. Um das Vorzeichen zu unterscheiden, lesen wir $q[2]$ in der $Y$-Basis aus. Die Messbasen von $q[1]$ und $q[0]$ bleiben $X$. Auf $q[2]$ wird zuerst $R_z(-\pi/2)$ und dann $H$ angewendet. Für diese Ausleserotation $U=HR_z(-\pi/2)$ gilt $U^\dagger ZU=Y$~\cite[Abschn.~4.2]{nielsen}.
+
+Für den $Y$-Eigenzustand $\ket{s_2}_Y=(\ket0+\ii s_2\ket1)/\sqrt2$ kommt bei der Projektion des Anteils $\ket{111}$ der Faktor $-\ii$ hinzu. Mit $S=s_2s_1s_0$ lauten Amplitude und Wahrscheinlichkeit für ein $YXX$-Tripel daher
+\begin{equation}
+ {}_{YXX}\!\langle s_2s_1s_0\vert\psi(\varphi)\rangle
+ =\frac{1-\ii S\mathrm e^{\ii\varphi}}4,\qquad
+ P_\varphi(s_2,s_1,s_0)=\frac{1+S\sin\varphi}{8}.
+ \label{eq:ghz-y-outcomes}
+\end{equation}
+Jeder der beiden Paritäten entsprechen vier Tripel. Ihre Summen und der Erwartungswert sind
+\begin{equation}
+ P_\varphi(S=\pm1)=\tfrac12(1\pm\sin\varphi),\qquad
+ \langle Y\otimes X\otimes X\rangle_\varphi=\sin\varphi .
+ \label{eq:ghz-y-correlation}
+\end{equation}
+Bei $\varphi=\pm\pi/3$ ergibt $XXX$ beide Male $\cos\varphi=1/2$. Jedes gerade Tripel hat die Wahrscheinlichkeit $3/16$, jedes ungerade $1/16$. Bei $YXX$ wechselt die Korrelation von $-\sqrt3/2$ bei $-\pi/3$ auf $+\sqrt3/2$ bei $+\pi/3$. Damit steigt die Wahrscheinlichkeit für $S=+1$ von $(2-\sqrt3)/4\simeq 6{,}70\,\%$ auf $(2+\sqrt3)/4\simeq 93{,}30\,\%$ (Abbildung~\ref{fig:ghz-sign}a).
+
+\paragraph{Vorzeichenentscheidung mit 1000 Messungen.}
+Der Betrag $a$ sei bekannt, $0<a\leq\pi/2$, und die beiden Phasen $+a$ und $-a$ seien vorab gleich wahrscheinlich. In jeder der $N=1000$ unabhängigen Messungen wird der Zustand neu präpariert und in $YXX$ ideal ausgelesen. Sei $K$ die Anzahl der Ergebnisse mit $S=+1$. Bei der Phase $+a$ ist $K$ binomialverteilt mit Trefferwahrscheinlichkeit $p=(1+\sin a)/2$, bei $-a$ mit $1-p$. Deshalb entscheidet die Mehrheit der Paritäten. Für $K>500$ wird $+a$ gewählt, für $K<500$ entsprechend $-a$. Bei Gleichstand wird fair gelost.
+
+Wegen der Symmetrie ist die Wahrscheinlichkeit einer richtigen Entscheidung für beide Vorzeichen gleich. Aus der Binomialverteilung folgt
+\begin{equation}
+ D(a)=\sum_{k=501}^{1000}\binom{1000}{k}p^k(1-p)^{1000-k}
+ +\tfrac12\binom{1000}{500}p^{500}(1-p)^{500}.
+ \label{eq:ghz-sign-binomial}
+\end{equation}
+Für $a\to0^+$ geht $D(a)$ gegen $1/2$. Auf dem betrachteten Intervall wächst $D(a)$ mit $a$. Die numerische Lösung von $D(a)=0{,}95$ beträgt $a\simeq 0{,}0520161\,\mathrm{rad}\simeq2{,}9803^\circ$. Zwischen den beiden möglichen Phasen liegt dann ein Abstand von $2a\simeq5{,}9606^\circ$. Die Schwelle gilt für die Entscheidung zwischen diesen beiden Phasen im Modell ohne Auslesefehler.
+
+\begin{figure}[ht]
+ \centering
+ \IfFileExists{../build/ghz-sign.pdf}
+   {\includegraphics[width=.94\linewidth]{../build/ghz-sign.pdf}}
+   {\includegraphics[width=.94\linewidth]{ghz-sign.png}}
+ \caption{Vorzeichen der GHZ-Phase. \textbf{a}~$XXX$- und $YXX$-Korrelationen aus den acht Ausgängen des C-Simulators im Vergleich mit Kosinus und Sinus. \textbf{b}~Erfolgswahrscheinlichkeit der Vorzeichenentscheidung bei 1000 Messungen. Die Kurve folgt aus Gleichung~\eqref{eq:ghz-sign-binomial}, die Punkte aus derselben Binomialrechnung mit den Paritätswahrscheinlichkeiten der C-Ausgabe. Auswertung mit \href{https://github.com/chabane95/Qubi/blob/main/scripts/ghz_sign.py}{\texttt{ghz\_sign.py}} und \href{https://github.com/chabane95/Qubi/blob/main/scripts/ghz_sign_stats.py}{\texttt{ghz\_sign\_stats.py}}.}
+ \label{fig:ghz-sign}
 \end{figure}
 
 \subsection{Gatter direkt auf den Amplituden}

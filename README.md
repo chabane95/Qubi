@@ -50,6 +50,14 @@ Nach den beiden CNOT-Gattern drehe ich `q[0]` mit $R_z(\varphi)$. Dadurch erhäl
 
 Jeder Punkt fasst die acht von Qubi berechneten Wahrscheinlichkeiten bei einer Phase zusammen. Bei $\varphi=\pi/3$ ist das Produkt mit 75 % Wahrscheinlichkeit positiv und mit 25 % negativ. Sein Mittelwert ist also $0{,}75-0{,}25=0{,}5$. Bei $\pi/2$ sind beide Vorzeichen gleich wahrscheinlich, bei $\pi$ ist das Produkt immer negativ. Über die ganze Periode folgt der Mittelwert $\langle X\otimes X\otimes X\rangle=\cos\varphi$. [Werte für alle 25 Phasen (CSV)](data/ghz-phase.csv) · [Auswertung](scripts/ghz_phase.py)
 
+### Das Vorzeichen der GHZ-Phase
+
+Für $+\pi/3$ und $-\pi/3$ ergibt die Messung aller drei Qubits in X denselben Mittelwert $1/2$. Lese ich `q[2]` in Y aus und die beiden anderen weiter in X, bekomme ich $+\sqrt{3}/2$ und $-\sqrt{3}/2$. Für die Y-Messung genügen zwei Gatter vor dem Auslesen, erst $R_z(-\pi/2)$, dann ein Hadamard.
+
+![Links die Qubi-Werte für XXX und YXX im Vergleich zu Kosinus und Sinus. Rechts die Wahrscheinlichkeit einer richtigen Vorzeichenentscheidung bei 1.000 YXX-Messungen. Sie erreicht 95 Prozent bei einem Phasenbetrag von 2,98 Grad.](figures/ghz-sign.png)
+
+Wie nahe an null lassen sich die beiden Phasen noch unterscheiden? Ich nehme zwei gleich wahrscheinliche Möglichkeiten $+a$ und $-a$ an und präpariere den Zustand für jede der 1.000 Messungen neu. Die Mehrheit der Vorzeichenprodukte entscheidet, bei Gleichstand ein fairer Münzwurf. Im idealen Modell liegt die **95-%-Grenze bei einem Phasenbetrag von 2,9803°**. Bei 2° ist die Entscheidung in 86,51 % der Reihen richtig, bei 3° in 95,11 %. Die Prozentwerte sind aus der Binomialverteilung berechnet. [Daten](data/ghz-sign.csv) · [Schaltung und Auswertung](scripts/ghz_sign.py) · [Binomialrechnung](scripts/ghz_sign_stats.py)
+
 ## Drei Qubits
 
 Für die Quanten-Fouriertransformation (QFT) habe ich die ursprüngliche Gatterfolge mit einer Zerlegung verglichen. Beide stimmen bis auf eine globale Phase überein. Ändere ich im Original einen kontrollierten Phasenwinkel von π/4 auf π/8, ergibt sich für den Eingang `001` folgendes Bild. [QFT](examples/qft3.qasm) · [Zerlegung](examples/qft3-decomposed.qasm) · [Geänderter Winkel](examples/qft3-phase-error.qasm)
@@ -93,6 +101,7 @@ Die Linien zeigen die Rechnung, die Punkte jeweils 5.000 simulierte Reihen. Bei 
 - [x] Die Korrelationen eines Bell-Paars in der X- und in der Z-Basis berechnet.
 - [x] Für den GHZ-Zustand berechnet, wie zwei X-Messergebnisse das dritte festlegen.
 - [x] Den Mittelwert des Produkts der drei X-Messergebnisse für 25 relative Phasen berechnet.
-- [ ] An einem Qubit in Y messen und prüfen, ob sich damit $+\varphi$ und $-\varphi$ unterscheiden lassen.
+- [x] Das Vorzeichen der GHZ-Phase mit YXX ausgelesen und die 95-%-Grenze für 1.000 Messungen berechnet.
+- [ ] Die Vorzeichengrenze erneut bestimmen, wenn jedes Qubit unabhängig mit 1 % Wahrscheinlichkeit falsch ausgelesen wird.
 
 [Begleitender Projektartikel](https://doktorchabane.org/blog/qubi-quantenschaltungen/) · [Theorie und Praxis (PDF)](docs/Theorie-und-Praxis.pdf) · [LaTeX-Quelle](docs/Theorie-und-Praxis.tex)

@@ -13,14 +13,20 @@ from matplotlib.colors import LinearSegmentedColormap
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = ROOT / "build" / ("kettrace.exe" if os.name == "nt" else "kettrace")
 BASES = ("ZZ", "XX", "ZX", "XZ")  # Das linke Zeichen gehört zum linken Ausgabebit q[1].
-OUTCOMES = {"Z": ("0", "1"), "X": ("+", "-")}
+OUTCOMES = {"Z": ("0", "1"), "X": ("+", "-"), "Y": ("+", "-")}
 
 
 def probabilities(preparation, bases, circuit):
     qubits = len(bases)
     rotations = []
     for qubit, basis in enumerate(reversed(bases)):
-        if basis == "X":
+        if basis not in OUTCOMES:
+            raise ValueError(f"Unbekannte Messbasis {basis!r} für q[{qubit}]")
+        if basis == "Y":
+            # Bis auf eine globale Phase ist Rz(−π/2) = S†. Es bildet
+            # die Y-Eigenzustände (|0> ± i|1>)/√2 auf die X-Eigenzustände ab.
+            rotations.append(f"rz(-pi/2) q[{qubit}];")
+        if basis in ("X", "Y"):
             # H bildet |+> auf |0> und |-> auf |1> ab. Damit liest der
             # Z-Basisausgang des Simulators die beiden X-Ergebnisse aus.
             rotations.append(f"h q[{qubit}];")
