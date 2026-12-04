@@ -18,7 +18,7 @@ Für die Winkel dazwischen habe ich $R_z(\theta)$ eingesetzt. Nach dem zweiten H
 
 Für die Rücktransformation verwende ich bei beiden Varianten die ursprüngliche QFT als Referenz. Mit dem Winkel π/4 kehrt der Zustand zum Eingang `001` zurück. Mit π/8 hat der Ausgang `101` eine Wahrscheinlichkeit von 3,81 %. Der Fehler, der bei direkter Messung unsichtbar war, lässt sich an dieser Bitfolge erkennen. [Rechnung und Abbildung](../README.md#auslesen-mit-der-inversen-qft)
 
-Aus den von Qubi berechneten Wahrscheinlichkeiten habe ich einzelne Messungen gezogen und jeweils 1.000 zu einer Reihe zusammengefasst. Ein einziges `101` genügt in diesem Modell als Nachweis. Die theoretische Nachweiswahrscheinlichkeit erreicht 95 % bei einer Winkelabweichung von 6,2704°. An dieser Grenze habe ich den Fehler in 4.767 von 5.000 simulierten Reihen erkannt. Als Nächstes möchte ich vergleichen, wie sich die Grenze mit der Zahl der Messungen verschiebt. [Messreihen und Abbildung](../README.md#nachweis-mit-1000-messungen)
+Aus den von Qubi berechneten Wahrscheinlichkeiten habe ich einzelne Messungen gezogen. Ein einziges `101` genügt in diesem Modell als Nachweis. Bei 1.000 Messungen pro Reihe erreicht die Nachweiswahrscheinlichkeit 95 % bei einer Winkelabweichung von 6,27°. Mit 100 Messungen liegt die Grenze bei 19,78°, mit 10.000 bei 1,98°. [Vergleich der drei Messzahlen](../README.md#wie-viel-bringen-mehr-messungen)
 
 ## Weitere Schaltungen
 

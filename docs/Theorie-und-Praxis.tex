@@ -24,7 +24,7 @@
   Überarbeitete Fassung vom 4.~Dezember 2026}
 \end{center}
 \begin{abstract}
-Qubi simuliert in C17 die Entwicklung reiner Quantenzustände und vergleicht für bis zu acht Qubits zwei unitäre Schaltungen auf der gesamten Rechenbasis. Eine Phasendrehung zwischen zwei Hadamard-Gattern ergibt die Interferenzkurve $P(1)=\sin^2(\theta/2)$. Bei der Drei-Qubit-Fouriertransformation verschiebt ein Winkelfehler von $-22{,}5^\circ$ für die Eingabe $\ket{001}$ vier Ausgangsphasen. Die acht Wahrscheinlichkeiten bleiben bei $1/8$. Nach der idealen Rücktransformation liefert $\ket{101}$ ein Fehlersignal mit $3{,}806\,\%$ Wahrscheinlichkeit. Mit 1000 unabhängigen Messungen lässt sich im rauschfreien Modell bereits ein Winkelfehler von $6{,}27^\circ$ mit $95\,\%$ Wahrscheinlichkeit nachweisen.
+Qubi simuliert in C17 die Entwicklung reiner Quantenzustände und vergleicht für bis zu acht Qubits zwei unitäre Schaltungen auf der gesamten Rechenbasis. Eine Phasendrehung zwischen zwei Hadamard-Gattern ergibt die Interferenzkurve $P(1)=\sin^2(\theta/2)$. Bei der Drei-Qubit-Fouriertransformation verschiebt ein Winkelfehler von $-22{,}5^\circ$ für die Eingabe $\ket{001}$ vier Ausgangsphasen. Die acht Wahrscheinlichkeiten bleiben bei $1/8$. Nach der idealen Rücktransformation liefert $\ket{101}$ ein Fehlersignal mit $3{,}806\,\%$ Wahrscheinlichkeit. Im rauschfreien Modell sinkt die Winkelabweichung, die mit $95\,\%$ Wahrscheinlichkeit nachgewiesen wird, von $19{,}78^\circ$ bei 100 auf $1{,}98^\circ$ bei 10\,000 Messungen.
 \end{abstract}
 
 \section{Ein Qubit und die Rolle der Phase}
@@ -235,6 +235,43 @@ Für Abbildung~\ref{fig:detection} wurde $|\delta|$ von $0^\circ$ bis $10^\circ$
    {\includegraphics[width=.90\linewidth]{qft-detection.png}}
  \caption{Nachweiswahrscheinlichkeit in Abhängigkeit vom Betrag des Winkelfehlers. Die Kurve zeigt Gleichung~\eqref{eq:detection}. Die Punkte geben den Anteil der 5000 Reihen mit mindestens einem Treffer bei $\ket{101}$ an. Die vertikalen Balken sind punktweise 95\,\%-Wilson-Intervalle für diesen Anteil~\cite{wilson}.}
  \label{fig:detection}
+\end{figure}
+
+\subsection{Wie viele Messungen braucht ein kleinerer Winkelfehler?}
+Bei festem Winkelfehler bleibt die Einzelwahrscheinlichkeit $p$ für $\ket{101}$ unverändert. Mit der Zahl der Messungen sinkt die Wahrscheinlichkeit $(1-p)^N$, dass die ganze Reihe ohne Treffer bleibt. Setzt man $D_N(\delta_{95})=0{,}95$ in Gleichung~\eqref{eq:detection} ein und löst nach dem Winkelbetrag auf, ergibt sich
+\begin{equation}
+ \delta_{95}(N)=2\arcsin\!\sqrt{1-\mathrm e^{-(\ln 20)/N}}
+ \;\sim\;2\sqrt{\frac{\ln 20}{N}}\qquad(N\to\infty).
+ \label{eq:shot-scaling}
+\end{equation}
+Die Näherung im Bogenmaß folgt aus $1-\mathrm e^{-x}\simeq x$ und $\arcsin y\simeq y$ für kleine $x$ und $y$. Um die Nachweisgrenze zu halbieren, braucht man entsprechend etwa viermal so viele Messungen pro Reihe. Bei einer Erhöhung von 100 auf 10\,000 sinkt sie von $19{,}7842^\circ$ auf $1{,}9833^\circ$.
+
+Pro Winkel und Reihengröße wurden 5000 Reihen mit den Einzelwahrscheinlichkeiten aus der C-Simulation gezogen. Die Wiederholung für $N=1000$ mit denselben Winkeln und demselben Zufallsstartwert reproduziert die Daten aus Abbildung~\ref{fig:detection}. Die neuen Reihen für $N=100$ und $N=10\,000$ verwenden die Startwerte 20261304 bzw.\ 20271204. Tabelle~\ref{tab:shot-comparison} zeigt den beobachteten Anteil an den drei theoretischen Grenzwinkeln. Abbildung~\ref{fig:shot-comparison} zeigt die Abhängigkeit vom Winkelfehler.
+
+\begin{table}[ht]
+ \centering
+ \caption{Nachweis am exakten Grenzwinkel jeder Reihengröße. Die Tabelle gibt die Winkel gerundet an. Eine Reihe gilt bei mindestens einem Ausgang $\ket{101}$ als erfolgreich.}
+ \label{tab:shot-comparison}
+ \smallskip
+ \begin{tabular}{rrrr}
+ \toprule
+ Messungen $N$ & $\delta_{95}(N)$ & Erfolgreiche Reihen von 5000 & Anteil\\
+ \midrule
+ 100 & $19{,}7842^\circ$ & 4749 & $94{,}98\,\%$\\
+ 1000 & $\phantom{1}6{,}2704^\circ$ & 4767 & $95{,}34\,\%$\\
+ 10\,000 & $\phantom{1}1{,}9833^\circ$ & 4733 & $94{,}66\,\%$\\
+ \bottomrule
+ \end{tabular}
+\end{table}
+
+\newpage
+\begin{figure}[ht]
+ \centering
+ \IfFileExists{../build/qft-shot-comparison.pdf}
+   {\includegraphics[width=.94\linewidth]{../build/qft-shot-comparison.pdf}}
+   {\includegraphics[width=.94\linewidth]{qft-shot-comparison.png}}
+ \caption{Nachweiswahrscheinlichkeit bei 100, 1000 und 10\,000 Messungen pro Reihe. Die Kurven zeigen $D_N$ aus Gleichung~\eqref{eq:detection} bis zum jeweils größten simulierten Winkel von $30^\circ$, $10^\circ$ bzw.\ $5^\circ$. Die Symbole geben den Anteil erfolgreicher Reihen an. Die Schnittpunkte mit der horizontalen Linie markieren die drei 95\,\%-Grenzen.}
+ \label{fig:shot-comparison}
 \end{figure}
 
 \begin{thebibliography}{9}\small

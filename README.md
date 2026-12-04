@@ -50,6 +50,14 @@ Wie weit muss der Gatterwinkel von seinem Sollwert 45° abweichen, damit in 95 %
 
 Im idealen Modell liegt die **95-%-Nachweisgrenze bei 6,2704° Abweichung vom Sollwinkel**. Am Grenzwinkel beträgt die Chance auf `101` pro Messung nur 0,2991 %. In der Simulation trat `101` in 4.767 der 5.000 Reihen mindestens einmal auf (95,34 %). In den übrigen 233 Reihen blieb der Fehler unentdeckt. [Ergebnisse je Winkel (CSV)](data/qft-detection.csv) · [Simulation](scripts/qft_detection.py)
 
+### Wie viel bringen mehr Messungen?
+
+Bei 100 Messungen pro Reihe muss der Winkel um rund 19,78° vom Sollwert abweichen, damit in 95 % der Reihen mindestens einmal `101` auftritt. Bei 1.000 Messungen genügen 6,27°, bei 10.000 sind es 1,98°. In allen drei Fällen startet die Schaltung in `001`, und die inverse QFT ist ideal.
+
+![Nachweiswahrscheinlichkeit für den Ausgang 101 bei 100, 1.000 und 10.000 Messungen. Je größer die Messzahl, desto kleiner ist der Winkelfehler, bei dem die Kurve 95 Prozent erreicht.](figures/qft-shot-comparison.png)
+
+Die Linien zeigen die Rechnung, die Punkte jeweils 5.000 simulierte Reihen. Bei einem festen Fehler von 5° enthielten mit 100 Messungen nur 861 Reihen einen Treffer. Mit 1.000 Messungen waren es 4.278, mit 10.000 alle 5.000. Für kleine Winkel wächst die Trefferwahrscheinlichkeit pro Messung quadratisch mit dem Fehler. Für einen halb so großen Winkelfehler brauche ich deshalb ungefähr viermal so viele Messungen. [Ergebnisse für alle drei Messzahlen (CSV)](data/qft-shot-comparison.csv) · [Auswertung mit der Option `--compare-shots`](scripts/qft_detection.py)
+
 ## Stand
 
 - [x] Ein Qubit mit zwei Hadamard-Gattern durchgerechnet.
@@ -57,6 +65,7 @@ Im idealen Modell liegt die **95-%-Nachweisgrenze bei 6,2704° Abweichung vom So
 - [x] Die Zwischenwinkel von 0 bis π durchgerechnet und mit $P(1)=\sin^2(\theta/2)$ verglichen.
 - [x] Den QFT-Winkelfehler mit der idealen Rücktransformation am Ausgang `101` sichtbar gemacht.
 - [x] Die 95-%-Nachweisgrenze für 1.000 Messungen berechnet und mit simulierten Messreihen verglichen.
-- [ ] Vergleichen, wie sich die Nachweisgrenze bei 100, 1.000 und 10.000 Messungen verschiebt.
+- [x] Die Nachweisgrenzen bei 100, 1.000 und 10.000 Messungen verglichen.
+- [ ] Die Korrelationen eines Bell-Paars in der X- und in der Z-Basis berechnen.
 
 [Begleitender Projektartikel](https://doktorchabane.org/blog/qubi-quantenschaltungen/) · [Theorie und Praxis (PDF)](docs/Theorie-und-Praxis.pdf) · [LaTeX-Quelle](docs/Theorie-und-Praxis.tex)
