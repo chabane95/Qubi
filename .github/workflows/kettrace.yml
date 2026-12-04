@@ -1,4 +1,4 @@
-name: KetTrace
+name: Qubi
 
 on: [push, pull_request]
 
