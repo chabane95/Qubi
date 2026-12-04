@@ -9,6 +9,7 @@ static const double tolerance = 1e-9;
 
 static void format_basis(char *bits, size_t basis, size_t qubits)
 {
+    // q[0] ist das niederwertigste Indexbit und steht im Bitstring ganz rechts.
     for (size_t i = 0; i < qubits; ++i) {
         bits[qubits - i - 1] = (basis & ((size_t)1 << i)) != 0 ? '1' : '0';
     }

@@ -105,7 +105,8 @@ static bool angle_argument(const char **cursor, double *value)
     }
     skip_space(cursor);
     while (**cursor == '*' || **cursor == '/') {
-        char operation = *(*cursor)++;
+        char operation = **cursor;
+        ++(*cursor);
         double factor;
         if (!angle_factor(cursor, &factor) || (operation == '/' && factor == 0.0)) {
             return false;
@@ -156,6 +157,8 @@ static bool parse_gate(const char *cursor, Gate *gate, const char *name,
 static int read_statement(FILE *file, char statement[STATEMENT_SIZE],
                           size_t *line, size_t *start_line)
 {
+    // Eine Anweisung endet am Semikolon und kann über mehrere Zeilen gehen.
+    // Für die Fehlermeldung merken wir uns ihre erste Zeile.
     size_t length = 0;
     int character;
     while ((character = fgetc(file)) != EOF) {
