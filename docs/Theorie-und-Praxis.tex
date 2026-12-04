@@ -24,7 +24,7 @@
   Überarbeitete Fassung vom 4.~Dezember 2026}
 \end{center}
 \begin{abstract}
-Qubi simuliert unitäre Quantenschaltungen mit einem komplexen Zustandsvektor in C17. Für bis zu acht Qubits vergleicht das Programm die Wirkung zweier Schaltungen auf der gesamten Rechenbasis. An einer Drei-Qubit-Fouriertransformation lässt sich zeigen, welche Information ein solcher Vergleich über die Messwahrscheinlichkeiten hinaus erfasst. Eine Änderung eines einzigen Phasenwinkels von $\pi/4$ auf $\pi/8$ verschiebt bei Eingabe $\ket{001}$ vier der acht Ausgangsamplituden um $-22{,}5^\circ$. Alle acht Wahrscheinlichkeiten bleiben bei $1/8$. Der Abstand der beiden Zustände beträgt nach Ausgleich ihrer globalen Phase rund $0{,}196$.
+Qubi simuliert unitäre Quantenschaltungen mit einem komplexen Zustandsvektor in C17. Bei einem Qubit erzeugt eine Phasendrehung zwischen zwei Hadamard-Gattern die Interferenzkurve $P(1)=\sin^2(\theta/2)$. Für bis zu acht Qubits vergleicht das Programm zwei Schaltungen auf der gesamten Rechenbasis. Bei einer Drei-Qubit-Fouriertransformation verschiebt die Änderung eines Phasenwinkels von $\pi/4$ auf $\pi/8$ für die Eingabe $\ket{001}$ vier der acht Ausgangsamplituden um $-22{,}5^\circ$. Alle acht Wahrscheinlichkeiten bleiben bei $1/8$. Der Abstand der beiden Zustände beträgt nach Ausgleich ihrer globalen Phase rund $0{,}196$.
 \end{abstract}
 
 \section{Ein Qubit und die Rolle der Phase}
@@ -48,6 +48,27 @@ Das erste $H$ erzeugt $\ket+=(\ket0+\ket1)/\sqrt2$. In der zweiten Schaltung än
  H\ket-=\frac12\binom{1-1}{1+1}=\ket1 .
 \]
 Die beiden Schaltungen liegen im Ordner \texttt{examples/}. Der C-Simulator liefert für \href{https://github.com/chabane95/Qubi/blob/main/examples/hh.qasm}{\texttt{hh.qasm}} am Ende $(P(0),P(1))=(1,0)$ und für \href{https://github.com/chabane95/Qubi/blob/main/examples/hzh.qasm}{\texttt{hzh.qasm}} das Paar $(0,1)$. Die \emph{relative} Phase bestimmt, bei welchem Ausgang die beiden Beiträge einander aufheben. Eine gemeinsame Phase $\mathrm e^{\ii\phi}$ aller Amplituden fällt beim Bilden des Betragsquadrats weg, auch nach einem weiteren unitären Gatter.
+
+\subsection{Interferenz bei variablem Phasenwinkel}
+Eine Rotation $R_z(\theta)=\operatorname{diag}(\mathrm e^{-\ii\theta/2},\mathrm e^{\ii\theta/2})$ zwischen den beiden Hadamard-Gattern erzeugt eine relative Phase $\theta$. Direkt vor dem zweiten $H$ haben beide Amplituden weiterhin den Betrag $1/\sqrt2$. Das letzte Gatter bildet ihre Summe und ihre Differenz. Mit $t=\theta/2$ ergibt sich
+\begin{align}
+ H R_z(\theta)H\ket0
+ &=\tfrac12\big[(\mathrm e^{-\ii t}+\mathrm e^{\ii t})\ket0
+            +(\mathrm e^{-\ii t}-\mathrm e^{\ii t})\ket1\big] \notag\\
+ &=\cos(t)\ket0-\ii\sin(t)\ket1 .
+ \label{eq:phase-sweep}
+\end{align}
+Die Born-Regel liefert $P(0)=\cos^2(\theta/2)$ und $P(1)=\sin^2(\theta/2)$, also $P(0)+P(1)=1$ für jeden Winkel. Bei $\theta=0$ bleibt $\ket0$ erhalten. Bei $\theta=\pi$ gilt $R_z(\pi)=-\ii Z$, sodass der Endzustand $-\ii\ket1$ dieselben Messwahrscheinlichkeiten wie im Versuch mit $Z$ besitzt.
+
+\begin{figure}[ht]
+ \centering
+ \IfFileExists{../build/phase-sweep.pdf}
+   {\includegraphics[width=.86\linewidth]{../build/phase-sweep.pdf}}
+   {\includegraphics[width=.86\linewidth]{phase-sweep.png}}
+ \caption{Wahrscheinlichkeit für den Ausgang $\ket1$ nach der Schaltung $H R_z(\theta)H$ bei Eingabe $\ket0$. Die Punkte stammen aus den vom C-Simulator berechneten Zustandsvektoren für $\theta=k\pi/12$, $k=0,\ldots,12$. Die Kurve zeigt $\sin^2(\theta/2)$ aus Gleichung~\eqref{eq:phase-sweep}.}
+ \label{fig:phase-sweep}
+\end{figure}
+Bei $\theta=\pi/3,\,\pi/2$ und $2\pi/3$ ergibt die Simulation für $P(1)$ die Werte $0{,}25$, $0{,}50$ und $0{,}75$ (Abbildung~\ref{fig:phase-sweep}). Über alle 13 Winkel beträgt die größte absolute Abweichung der gerundeten Programmausgabe von $\sin^2(\theta/2)$ rund $4{,}49\cdot10^{-10}$.
 
 \section{Vom Tensorprodukt zur Schleife in C}
 Für $n$ Qubits umfasst der Vektor $N=2^n$ Amplituden. Der Index im Array entspricht dem Binärwert des Basiszustands. Qubit $q[0]$ trägt das Gewicht $2^0$ und steht bei der Ausgabe ganz rechts. Für zwei Qubits hat der Vektor folglich die Reihenfolge $\ket{00},\ket{01},\ket{10},\ket{11}$. Ein Hadamard auf $q[0]$ ist in dieser Konvention $\id\otimes H$.

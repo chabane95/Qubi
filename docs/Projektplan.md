@@ -2,11 +2,11 @@
 
 Bei meiner Fourier-Schaltung mit drei Qubits kann ich einen Gatterwinkel von π/4 auf π/8 ändern, und für den Eingang `001` haben hinterher alle acht Ausgänge immer noch dieselbe Wahrscheinlichkeit. In den Amplituden sehe ich den Fehler sofort. Mich interessiert, wie ich ihn auch in den Messergebnissen erkennen kann. [Die beiden Rechnungen](../README.md#drei-qubits)
 
-## Der nächste Versuch
+## Interferenz am einzelnen Qubit
 
 Beim einzelnen Qubit genügt ein Vorzeichenwechsel zwischen zwei Hadamard-Gattern. Ohne Z-Gatter ergibt die Rechnung am Ende `0` mit Wahrscheinlichkeit eins, mit Z-Gatter ergibt sie `1`. [Relative Phase am einzelnen Qubit](../README.md#eine-relative-phase-sichtbar-machen)
 
-Als Nächstes will ich das Z-Gatter durch eine Drehung $R_z(\theta)$ ersetzen und den Winkel von 0 bis π variieren. Dann sollte die Wahrscheinlichkeit für `1` von null auf eins steigen, gemäß $P(1)=\sin^2(\theta/2)$. Die beiden bisherigen Rechnungen liefern die Endpunkte. Für den Vergleich mit der Formel will ich auch die Zwischenwerte aus Qubi auftragen.
+Für die Winkel dazwischen habe ich $R_z(\theta)$ eingesetzt. Nach dem zweiten Hadamard folgt die Wahrscheinlichkeit für `1` der Kurve $\sin^2(\theta/2)$. Bei einem Drittel von π ergibt Qubi 25 %, bei zwei Dritteln 75 %. [Die 13 berechneten Punkte](../README.md#zwischenwinkel)
 
 ## Zurück zur Fourier-Schaltung
 

@@ -16,6 +16,14 @@ Für die zweite Rechnung habe ich zwischen die beiden Hadamard-Gatter ein Z-Gatt
 
 Nach dem letzten Hadamard liefert die Schaltung ohne Z sicher `0`, die mit Z sicher `1`. Das Minuszeichen entspricht einer relativen Phase von π. Es entscheidet hier darüber, an welchem Ausgang sich die beiden Amplituden addieren. [Schaltung ohne Z](examples/hh.qasm) · [Schaltung mit Z](examples/hzh.qasm) · [Auswertung](scripts/relative_phase.py)
 
+### Zwischenwinkel
+
+Für die Zwischenwinkel habe ich das Z-Gatter durch eine Drehung $R_z(\theta)$ ersetzt. Der Eingang ist wieder `0`. Bei 15° Schrittweite ergeben sich 13 Rechnungen von 0 bis π. Die Punkte zeigen die von Qubi ausgegebene Wahrscheinlichkeit für `1` nach dem zweiten Hadamard. Die Linie ist die Vorhersage $P(1)=\sin^2(\theta/2)$.
+
+![Wahrscheinlichkeit für 1 nach der Folge H, Rz, H. Die 13 berechneten Punkte liegen auf der Sinusquadratkurve. Bei π/3, π/2 und 2π/3 liegt die Wahrscheinlichkeit bei 25, 50 und 75 Prozent.](figures/phase-sweep.png)
+
+Bei 60° ergibt sich für `1` eine Wahrscheinlichkeit von 25 %, bei 90° sind es 50 % und bei 120° sind es 75 %. Über alle 13 Winkel beträgt die größte absolute Abweichung der auf neun signifikante Stellen ausgegebenen Werte von der Kurve rund $4{,}49\cdot10^{-10}$. [Schaltung für 60°](examples/hrzh.qasm) · [Berechnete Werte (CSV)](data/phase-sweep.csv) · [Auswertung](scripts/phase_sweep.py)
+
 ## Drei Qubits
 
 Für die Quanten-Fouriertransformation (QFT) habe ich die ursprüngliche Gatterfolge mit einer Zerlegung verglichen. Beide stimmen bis auf eine globale Phase überein. Ändere ich im Original einen kontrollierten Phasenwinkel von π/4 auf π/8, ergibt sich für den Eingang `001` folgendes Bild. [QFT](examples/qft3.qasm) · [Zerlegung](examples/qft3-decomposed.qasm) · [Geänderter Winkel](examples/qft3-phase-error.qasm)
@@ -28,6 +36,7 @@ Alle acht Ausgänge haben in beiden Rechnungen eine Wahrscheinlichkeit von 12,5 
 
 - [x] Ein Qubit mit zwei Hadamard-Gattern durchgerechnet.
 - [x] Eine relative Phase von π mit einem weiteren Hadamard sichtbar gemacht.
-- [ ] Den Winkel zwischen 0 und π variieren und die berechneten Wahrscheinlichkeiten mit $P(1)=\sin^2(\theta/2)$ vergleichen.
+- [x] Die Zwischenwinkel von 0 bis π durchgerechnet und mit $P(1)=\sin^2(\theta/2)$ verglichen.
+- [ ] An die QFT mit geändertem Winkel die ideale inverse QFT anschließen und die Rückkehr zum Eingang `001` untersuchen.
 
 [Begleitender Projektartikel](https://doktorchabane.org/blog/qubi-quantenschaltungen/) · [Theorie und Praxis (PDF)](docs/Theorie-und-Praxis.pdf) · [LaTeX-Quelle](docs/Theorie-und-Praxis.tex)
