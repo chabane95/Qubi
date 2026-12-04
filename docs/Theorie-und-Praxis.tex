@@ -24,7 +24,7 @@
   Überarbeitete Fassung vom 4.~Dezember 2026}
 \end{center}
 \begin{abstract}
-Qubi berechnet in C17, wie sich die komplexen Amplituden eines reinen Zustands von Gatter zu Gatter ändern und mit welcher Wahrscheinlichkeit ein Bitstring gemessen würde. Eine Phasendrehung zwischen zwei Hadamard-Gattern ergibt für ein Qubit die Interferenzkurve $P(1)=\sin^2(\theta/2)$. Für bis zu acht Qubits vergleicht das Programm zwei unitäre Schaltungen auf der gesamten Rechenbasis. Bei einer Drei-Qubit-Fouriertransformation verschiebt die Änderung eines Winkels von $\pi/4$ auf $\pi/8$ für die Eingabe $\ket{001}$ vier Ausgangsphasen um $-22{,}5^\circ$. Alle acht Wahrscheinlichkeiten bleiben bei $1/8$. Nach Ausgleich der globalen Phase beträgt der Abstand der Zustände rund $0{,}196$.
+Qubi berechnet in C17, wie sich die komplexen Amplituden eines reinen Zustands von Gatter zu Gatter ändern und mit welcher Wahrscheinlichkeit ein Bitstring gemessen würde. Eine Phasendrehung zwischen zwei Hadamard-Gattern ergibt für ein Qubit die Interferenzkurve $P(1)=\sin^2(\theta/2)$. Für bis zu acht Qubits vergleicht das Programm zwei unitäre Schaltungen auf der gesamten Rechenbasis. Bei einer Drei-Qubit-Fouriertransformation verschiebt die Änderung eines Winkels von $\pi/4$ auf $\pi/8$ für die Eingabe $\ket{001}$ vier Ausgangsphasen um $-22{,}5^\circ$. Alle acht Wahrscheinlichkeiten bleiben bei $1/8$. Nach der idealen Rücktransformation erscheint $\ket{101}$ mit einer Wahrscheinlichkeit von $3{,}806\,\%$.
 \end{abstract}
 
 \section{Ein Qubit und die Rolle der Phase}
@@ -181,6 +181,32 @@ Mit $u$ als Originalausgabe und $v$ als Ausgabe der geänderten Schaltung gilt $
 \end{align}
 \end{samepage}
 Für beide Werte stimmt die Ausgabe von \texttt{verify} mit der Herleitung auf sechs Nachkommastellen überein. Der geänderte Winkel ist damit schon für die einzelne Eingabe $\ket{001}$ nachweisbar, obwohl ihre acht Messwahrscheinlichkeiten den Fehler verdecken.
+
+\subsection{Den Winkelfehler durch Rücktransformation auslesen}
+Nach dem Vorwärtslauf wendet Qubi in beiden Fällen die inverse Referenzschaltung $F_8^\dagger$ an. Dazu führt \texttt{-{}-uncompute} die Gatter aus \href{https://github.com/chabane95/Qubi/blob/main/examples/qft3.qasm}{\texttt{examples/qft3.qasm}} in umgekehrter Reihenfolge aus und ersetzt jedes Gatter durch sein Adjungiertes. Im Idealfall gilt $F_8^\dagger F_8\ket{001}=\ket{001}$.
+
+Sei $\delta=\theta-\pi/4$ der Winkelfehler im Vorwärtslauf. Für die Eingabe $\ket{001}$ trägt die Fourieramplitude mit Index $k$ bei geradem $k$ den Zusatzfaktor 1, bei ungeradem $k$ den Faktor $\mathrm e^{\ii\delta}$. Beide Fälle lassen sich schreiben als
+\begin{equation}
+ f_k=A+B(-1)^k,\qquad A=\frac{1+\mathrm e^{\ii\delta}}2,\quad
+ B=\frac{1-\mathrm e^{\ii\delta}}2 .
+ \label{eq:echo-parity}
+\end{equation}
+Mit $\omega=\mathrm e^{2\pi\ii/8}$ lautet die ursprüngliche Fourieramplitude $\omega^k/\sqrt8$. Da $(-1)^k=\omega^{4k}$, ist die geänderte Amplitude $(A\omega^k+B\omega^{5k})/\sqrt8$. Nach Gleichung~\eqref{eq:fourier} sind dies Beiträge der Fourierbilder von $\ket{001}$ und $\ket{101}$. Die Rücktransformation~\cite[Abschn.~5.1]{nielsen} liefert daher
+\begin{equation}
+ \ket{\psi_{\mathrm{out}}}=A\ket{001}+B\ket{101},\qquad
+ P(001)=\cos^2(\delta/2),\quad P(101)=\sin^2(\delta/2).
+ \label{eq:echo-prob}
+\end{equation}
+Für $\delta=0$ kehrt der Zustand mit Wahrscheinlichkeit 1 nach $\ket{001}$ zurück. Bei $\delta=-\pi/8$ ergeben sich $\cos^2(\pi/16)\simeq 96{,}194\,\%$ für $\ket{001}$ und $\sin^2(\pi/16)\simeq 3{,}806\,\%$ für $\ket{101}$. Alle übrigen Ausgänge haben theoretisch Wahrscheinlichkeit null. Im C-Programm bleiben dort durch Rundung Werte bis $9{,}50\cdot10^{-66}$. Abbildung~\ref{fig:echo} zeigt die aus den simulierten Amplituden berechneten Wahrscheinlichkeiten. Der ideale Rücklauf macht den Winkelfehler in der Rechenbasis messbar.
+
+\begin{figure}[ht]
+ \centering
+ \IfFileExists{../build/qft-echo.pdf}
+   {\includegraphics[width=.92\linewidth]{../build/qft-echo.pdf}}
+   {\includegraphics[width=.92\linewidth]{qft-echo.png}}
+ \caption{Rücktransformation für die Eingabe $\ket{001}$. \textbf{a}~Wahrscheinlichkeiten nach dem Vorwärtslauf mit $\theta=\pi/4$ oder $\pi/8$ und derselben idealen inversen QFT. \textbf{b}~Differenz $P_{\pi/8}-P_{\pi/4}$ in Prozentpunkten. Die Abnahme bei $\ket{001}$ entspricht der Zunahme bei $\ket{101}$.}
+ \label{fig:echo}
+\end{figure}
 
 \begin{thebibliography}{9}\small
 \setlength{\itemsep}{1pt}

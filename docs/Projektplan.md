@@ -16,7 +16,7 @@ Für die Winkel dazwischen habe ich $R_z(\theta)$ eingesetzt. Nach dem zweiten H
 
 ## Zurück zur Fourier-Schaltung
 
-Für den Versuch mit drei Qubits brauche ich die inverse Fourier-Schaltung. Die möchte ich aus der vorhandenen Schaltung erzeugen, indem ich die Gatterfolge umkehre und die Winkel der Phasengatter negiere. Hänge ich diese ideale Rücktransformation an die veränderte Schaltung an, erwarte ich für den Winkel π/8 in rund 3,81 % der Fälle den Ausgang `101`. Mit dem ursprünglichen Winkel sollte jeder Durchlauf zum Eingang `001` zurückführen.
+Für die Rücktransformation verwende ich bei beiden Varianten die ursprüngliche QFT als Referenz. Mit dem Winkel π/4 kehrt der Zustand zum Eingang `001` zurück. Mit π/8 hat der Ausgang `101` eine Wahrscheinlichkeit von 3,81 %. Der Fehler, der bei direkter Messung unsichtbar war, lässt sich an dieser Bitfolge erkennen. [Rechnung und Abbildung](../README.md#auslesen-mit-der-inversen-qft)
 
 Bislang berechnet Qubi die Wahrscheinlichkeiten direkt aus dem Zustandsvektor. Für Version 1.0 möchte ich einzelne Messergebnisse ziehen und zählen können. Am Ende soll ein Diagramm zeigen, welchen Winkelfehler ich bei 1.000 Wiederholungen in 95 % der Versuche erkenne. Die genaue Wahrscheinlichkeit aus dem Zustandsvektor gibt mir dafür den Vergleichswert.
 

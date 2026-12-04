@@ -91,7 +91,26 @@ static void print_gate(size_t step, Gate gate)
     putchar('\n');
 }
 
-static int trace(const Circuit *circuit, const char *input, const char *show)
+static void trace_gates(const Circuit *circuit, bool inverse, size_t step, Complex *state,
+                        size_t start, size_t count)
+{
+    size_t length = (size_t)1 << circuit->qubits;
+    for (size_t i = 0; i < circuit->gate_count; ++i) {
+        size_t index = inverse ? circuit->gate_count - 1 - i : i;
+        Gate gate = circuit->gates[index];
+        // Für den Rückweg laufen die Gatter rückwärts. Rz und CP drehen dabei
+        // um den negativen Winkel. Die übrigen unterstützten Gatter sind selbstinvers.
+        if (inverse && (gate.kind == RZ || gate.kind == CP)) {
+            gate.angle = -gate.angle;
+        }
+        apply_gate(state, length, gate);
+        print_gate(++step, gate);
+        print_amplitudes(state, circuit->qubits, start, count);
+    }
+}
+
+static int trace(const Circuit *circuit, const Circuit *reference, const char *input,
+                 const char *show)
 {
     size_t first = 0;
     size_t second = 0;
@@ -122,11 +141,10 @@ static int trace(const Circuit *circuit, const char *input, const char *show)
     prepare_state(state, length, first, second);
     puts("Initial state");
     print_amplitudes(state, circuit->qubits, start, count);
-    for (size_t i = 0; i < circuit->gate_count; ++i) {
-        Gate gate = circuit->gates[i];
-        apply_gate(state, length, gate);
-        print_gate(i + 1, gate);
-        print_amplitudes(state, circuit->qubits, start, count);
+    trace_gates(circuit, false, 0, state, start, count);
+    if (reference != NULL && reference->gate_count > 0) {
+        puts("Inverse reference circuit");
+        trace_gates(reference, true, circuit->gate_count, state, start, count);
     }
     free(state);
     return EQUIVALENT;
@@ -136,13 +154,16 @@ static int run_trace(int argc, char **argv)
 {
     const char *input = NULL;
     const char *show = NULL;
+    const char *reference_path = NULL;
     for (int i = 3; i + 1 < argc; i += 2) {
         if (strcmp(argv[i], "--input") == 0 && input == NULL) {
             input = argv[i + 1];
         } else if (strcmp(argv[i], "--show") == 0 && show == NULL) {
             show = argv[i + 1];
+        } else if (strcmp(argv[i], "--uncompute") == 0 && reference_path == NULL) {
+            reference_path = argv[i + 1];
         } else {
-            fputs("Expected --input and/or --show, each at most once\n", stderr);
+            fputs("Expected --input, --show or --uncompute, each at most once\n", stderr);
             return ERROR;
         }
     }
@@ -154,7 +175,19 @@ static int run_trace(int argc, char **argv)
     if (!load_circuit(argv[2], &circuit)) {
         return ERROR;
     }
-    int status = trace(&circuit, input, show);
+    Circuit reference = {0};
+    int status;
+    if (reference_path == NULL) {
+        status = trace(&circuit, NULL, input, show);
+    } else if (!load_circuit(reference_path, &reference)) {
+        status = ERROR;
+    } else if (reference.qubits != circuit.qubits) {
+        fputs("Both circuits must have the same qubit count\n", stderr);
+        status = ERROR;
+    } else {
+        status = trace(&circuit, &reference, input, show);
+    }
+    free(reference.gates);
     free(circuit.gates);
     return status;
 }
@@ -222,7 +255,8 @@ static int run_verify(const char *left_path, const char *right_path, bool json)
 
 static void usage(FILE *stream)
 {
-    fputs("Usage:\n  kettrace demo\n  kettrace trace CIRCUIT.qasm [--input BITS[+BITS]] [--show BITS]\n"
+    fputs("Usage:\n  kettrace demo\n"
+          "  kettrace trace CIRCUIT.qasm [--input BITS[+BITS]] [--show BITS] [--uncompute REFERENCE.qasm]\n"
           "  kettrace verify LEFT.qasm RIGHT.qasm [--json]\n", stream);
 }
 

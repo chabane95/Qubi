@@ -22,3 +22,5 @@ jobs:
           status=0
           ./build/kettrace verify examples/qft3.qasm examples/qft3-phase-error.qasm --json || status=$?
           test "$status" -eq 1
+      - name: Check QFT return probabilities
+        run: python3 test/test_uncompute.py ./build/kettrace

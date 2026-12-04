@@ -34,11 +34,20 @@ Für die Quanten-Fouriertransformation (QFT) habe ich die ursprüngliche Gatterf
 
 Alle acht Ausgänge haben in beiden Rechnungen eine Wahrscheinlichkeit von 12,5 %. Bei den vier Bitfolgen mit einer `1` am Ende verschiebt sich die Phase um −22,5°, bezogen auf die Amplitude von `000`. [Auswertung](scripts/qft_phase.py)
 
+### Auslesen mit der inversen QFT
+
+An beide Schaltungen habe ich dieselbe ideale inverse QFT angehängt. Mit `--uncompute examples/qft3.qasm` führt Qubi die Gatter der ursprünglichen QFT rückwärts aus und kehrt die Winkel ihrer kontrollierten Phasengatter um. Bei der idealen Schaltung landet die gesamte Wahrscheinlichkeit wieder beim Eingang `001`.
+
+![Wahrscheinlichkeiten nach der inversen QFT für alle acht Bitfolgen. Mit dem Winkelfehler sinkt die Wahrscheinlichkeit für 001 von 100 auf 96,19 Prozent. Bei 101 steigt sie von null auf 3,81 Prozent.](figures/qft-echo.png)
+
+Mit dem geänderten Winkel π/8 berechnet Qubi für `001` noch 96,19 %. Die restlichen 3,81 % entfallen auf `101`. Ein einziges Messergebnis `101` würde den Fehler in dieser idealisierten Rechnung verraten. Ein Ergebnis `001` ist mit beiden Schaltungen vereinbar. [Alle acht Ausgänge (CSV)](data/qft-echo.csv) · [Auswertung mit Qubi](scripts/qft_echo.py)
+
 ## Stand
 
 - [x] Ein Qubit mit zwei Hadamard-Gattern durchgerechnet.
 - [x] Eine relative Phase von π mit einem weiteren Hadamard sichtbar gemacht.
 - [x] Die Zwischenwinkel von 0 bis π durchgerechnet und mit $P(1)=\sin^2(\theta/2)$ verglichen.
-- [ ] An die QFT mit geändertem Winkel die ideale inverse QFT anschließen und die Rückkehr zum Eingang `001` untersuchen.
+- [x] Den QFT-Winkelfehler mit der idealen Rücktransformation am Ausgang `101` sichtbar gemacht.
+- [ ] Untersuchen, wie klein der Winkelfehler bei 1.000 simulierten Messwiederholungen noch sein darf, damit er in 95 % der Versuche auffällt.
 
 [Begleitender Projektartikel](https://doktorchabane.org/blog/qubi-quantenschaltungen/) · [Theorie und Praxis (PDF)](docs/Theorie-und-Praxis.pdf) · [LaTeX-Quelle](docs/Theorie-und-Praxis.tex)
