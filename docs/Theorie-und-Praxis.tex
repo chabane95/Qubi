@@ -323,6 +323,34 @@ Bei $e_{01}=0{,}5\,\%$ und $e_{10}=1{,}5\,\%$ sinkt der Vorsprung der positiven 
  \label{fig:ghz-bitflip-averaging}
 \end{figure}
 
+\subsection{Wenn ein angeforderter Bitflip ausbleibt}
+Wie zuverlässig bleibt die Vorzeichenentscheidung, wenn ein angefordertes $X$-Gatter mit Wahrscheinlichkeit $f$ die Identität ausführt? Die Maske wird wie zuvor bei jeder Messung neu gezogen. Die Ausfälle sind unabhängig voneinander und von der Auslese. Ein Qubit ohne Auftrag bleibt unverändert. Da ein Ausfall keine Meldung erzeugt, kehrt die Auswertung stets die \emph{angeforderten} Flips um. Wir verwenden $e_{01}=0{,}005$ und $e_{10}=0{,}015$.
+
+Mit Wahrscheinlichkeit $1/2$ wird auf einem Qubit kein Flip angefordert. Bei einem Auftrag wirkt einschließlich der klassischen Umkehr entweder $XRX$ oder, wenn der physische Flip ausbleibt, $XR$. Aus der Auslesematrix $R$ in Gleichung~\eqref{eq:ghz-bitflip-channel} folgt damit
+\begin{equation}
+ R_f=\tfrac12\bigl[R+(1-f)XRX+fXR\bigr]
+ =\begin{pmatrix}1-\varepsilon_f&\varepsilon_f\\ \varepsilon_f&1-\varepsilon_f\end{pmatrix},
+ \qquad
+ \varepsilon_f=\bar e+\tfrac f2(1-2\bar e).
+ \label{eq:ghz-failed-flip-channel}
+\end{equation}
+Beide Fehlerrichtungen bleiben gleich wahrscheinlich. Der Kontrast eines einzelnen Messwerts sinkt auf $c_f=1-2\varepsilon_f=0{,}98(1-f)$. Für das Produkt der drei Messwerte ergibt sich wegen der unabhängigen Fehler der Faktor $c_f^3$. Am festen Phasenbetrag $a_0\simeq2{,}9803^\circ$ ist die Wahrscheinlichkeit einer richtigen Mehrheitsentscheidung für beide Vorzeichen
+\begin{equation}
+ D_+(f)=D_-(f)=B_{1000}\!\left(\frac{1+c_f^3\sin a_0}{2}\right).
+ \label{eq:ghz-failed-flip-vote}
+\end{equation}
+Bei $f=1\,\%$ sinkt sie von $93{,}9189\,\%$ auf $93{,}3448\,\%$, bei $f=5\,\%$ auf $90{,}7747\,\%$ (Abbildung~\ref{fig:ghz-failed-flip}). Fallen alle angeforderten Gatter aus, bleibt nach der Umkehr einer zufälligen Maske jede Parität gleich wahrscheinlich. Die Trefferquote beträgt dann für beide Vorzeichen $50\,\%$.
+
+Für $f=1\,\%$ wurden aus den Paritätswahrscheinlichkeiten von Qubi je 5000 Reihen zu 1000 Messungen gezogen. Die Mehrheit erkannte $+a_0$ in 4677 Reihen ($93{,}54\,\%$) und $-a_0$ in 4670 Reihen ($93{,}40\,\%$). Für jede dieser beiden Trefferquoten beträgt der binomiale Standardfehler rund $0{,}35$ Prozentpunkte.
+
+\newpage
+\begin{figure}[ht]
+ \centering
+ \includegraphics[width=.94\linewidth]{figures/ghz-bitflip-failures.pdf}
+ \caption{Richtige Vorzeichenentscheidungen bei 1000 Messungen. \textbf{a}~Verlauf über alle Ausfallwahrscheinlichkeiten. \textbf{b}~Ausschnitt bis $f=5\,\%$. Die Linie folgt aus Gleichung~\eqref{eq:ghz-failed-flip-vote}. Für die Punkte mittelt die \href{https://github.com/chabane95/Qubi/blob/main/scripts/ghz_bitflip_failures.py}{Auswertung} die acht angeforderten Masken und die jeweils möglichen tatsächlich ausgeführten Flips mit ihren Wahrscheinlichkeiten. Die offenen Kreise für $+a_0$ und die ausgefüllten Punkte für $-a_0$ liegen übereinander.}
+ \label{fig:ghz-failed-flip}
+\end{figure}
+
 \subsection{Gatter direkt auf den Amplituden}
 Für ein Ein-Qubit-Gatter $G=(g_{uv})$ auf Qubit $k$ setzen wir $m=2^k$. Zum Basisindex $j$ mit Zielbit null gehört der Partner $j+m$ mit Zielbit eins. Alle anderen Bits stimmen überein. Für jedes solche Paar gilt wie bei Jones et al.~\cite[Gl.~(1)]{quest}
 \begin{equation}

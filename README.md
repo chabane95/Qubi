@@ -96,6 +96,16 @@ At $a_0\approx2.98030333^\circ$ and 1,000 shots, random bit flips give **93.9189
 
 After the YXX basis rotations, I flip each qubit independently with probability one half. I undo those same flips on the recorded bits before counting parity. For example, with the flip mask `101`, a recorded `111` becomes `010`. Each logical bit then encounters both directions of the readout error equally often on average. To calculate the result for a fresh random mask on every shot, I average the eight outcome distributions *before* computing the probability of a correct majority. Individual runs still fluctuate. [Data](data/ghz-bitflip-averaging.csv) · [Calculation](scripts/ghz_bitflip_averaging.py) · [Smith et al.](https://doi.org/10.1126/sciadv.abi8009)
 
+### When a requested flip fails
+
+If 1% of requested X gates silently do nothing, the majority vote recovers either phase sign in **93.3448%** of 1,000-shot runs, down from **93.9189%** when every gate works. I kept the phase magnitude at $a_0\approx2.98030333^\circ$ and the readout errors at 0.5% for $0\to1$ and 1.5% for $1\to0$. Each requested gate can fail independently. The software always reverses the requested flips because it cannot see which ones failed.
+
+![Recovery of each GHZ phase sign versus the probability that a requested X gate fails. Both signs follow the same curve from 93.9189% to 50%. The right panel shows failure rates up to 5%.](figures/ghz-bitflip-failures.png)
+
+A flip is requested on half the shots for each qubit. At a 1% failure rate, the detector and software together give a wrong bit with probability 1.49% in either direction. With 5% of requested flips missed, sign recovery falls to **90.7747%**. When every requested flip fails, the software applies a random mask to the detector output and the vote is correct exactly half the time.
+
+As a check at 1% failure, I sampled 5,000 runs per sign from Qubi's single-shot parity probabilities. The vote recovered the positive phase in **4,677** runs (93.54%) and the negative phase in **4,670** (93.40%). Both signs have the same underlying probability. [All 13 failure rates and sample counts](data/ghz-bitflip-failures.csv) · [Calculation](scripts/ghz_bitflip_failures.py)
+
 ## The three-qubit Fourier circuit
 
 I compared the quantum Fourier transform (QFT) with a decomposition of the same circuit. They agree up to a global phase. Changing one controlled phase angle in the original from π/4 to π/8 gives the following result for input `001`. [QFT](examples/qft3.qasm) · [Decomposition](examples/qft3-decomposed.qasm) · [Circuit with the angle error](examples/qft3-phase-error.qasm)
@@ -144,6 +154,7 @@ The lines give the calculation. Each point summarizes 5,000 simulated runs. At a
 - [x] Find the minimum shot count needed to recover the ideal phase threshold with 1% readout error.
 - [x] Compare the two phase signs when a 0 and a 1 have different readout error rates.
 - [x] Test whether random bit flips before readout, reversed in software, remove the preference for one phase sign.
-- [ ] Measure how often the phase sign is recovered when a requested bit flip sometimes fails.
+- [x] Measure how often the phase sign is recovered when a requested bit flip sometimes fails.
+- [ ] Compare independent flip failures with a single fault that skips every requested flip in the same shot.
 
 [Project article](https://doktorchabane.org/blog/qubi-quantenschaltungen/) · [Theory and practice (PDF, in German)](docs/Theorie-und-Praxis.pdf) · [LaTeX source](docs/Theorie-und-Praxis.tex)
