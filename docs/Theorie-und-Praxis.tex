@@ -1,7 +1,7 @@
 \documentclass[a4paper,11pt]{article}
 \usepackage[ngerman]{babel}
 \usepackage{amsmath,amssymb,booktabs,graphicx}
-\usepackage[inner=24mm,outer=24mm,top=22mm,bottom=22mm,headsep=6mm]{geometry}
+\usepackage[inner=24mm,outer=24mm,top=20mm,bottom=20mm,headsep=6mm]{geometry}
 \usepackage[hidelinks]{hyperref}
 \hypersetup{pdftitle={Qubi: Theorie und Praxis},pdfsubject={Zustandsvektoren und der Vergleich unitärer Schaltungen}}
 \graphicspath{{../figures/}}
@@ -36,15 +36,18 @@ Ein reiner Qubitzustand ist durch zwei komplexe Amplituden bestimmt. In der Rech
 \end{equation}
 Für eine Messung in dieser Basis gibt die Born-Regel die Wahrscheinlichkeiten $P(0)=|\alpha|^2$ und $P(1)=|\beta|^2$ an~\cite{yanofsky}. Im C-Code besteht jede Amplitude aus zwei \texttt{double}-Werten. Für $\alpha=a+\ii b$ berechnet \texttt{probability()} den Ausdruck $a^2+b^2$.
 
-Das Hadamard-Gatter $H$ macht die Bedeutung des Vorzeichens einer Amplitude schon mit einem Qubit zugänglich. Die Wirkung von $H$ und seine zweimalige Anwendung folgen unmittelbar aus
+Für den Interferenzversuch starten beide Schaltungen in $\ket0$. Sie verwenden die Gatter
 \begin{equation}
  H=\frac{1}{\sqrt{2}}\begin{pmatrix}1&1\\1&-1\end{pmatrix},
- \qquad H^2=\frac12\begin{pmatrix}1+1&1-1\\1-1&1+1\end{pmatrix}=\id .
+ \qquad Z=\begin{pmatrix}1&0\\0&-1\end{pmatrix}.
  \label{eq:h}
 \end{equation}
-Der Zustand $H\ket0=(\ket0+\ket1)/\sqrt{2}$ liefert gleiche Wahrscheinlichkeiten für 0 und 1. Beim zweiten Hadamard ist die Amplitude von $\ket1$ gleich $(1/\sqrt2-1/\sqrt2)/\sqrt2=0$. Das Minuszeichen im Gatter erzeugt hier destruktive Interferenz.
-
-Auch $(\ket0-\ket1)/\sqrt2$ ergibt in der Rechenbasis zweimal $1/2$. Ein nachgeschaltetes $H$ bildet diesen Zustand auf $\ket1$ ab und den Zustand mit positivem Vorzeichen auf $\ket0$. Die unterschiedliche \emph{relative} Phase ist damit messbar. Eine gemeinsame Phase $\mathrm e^{\ii\phi}$ aller Amplituden fällt beim Bilden des Betragsquadrats weg, auch nach einem weiteren unitären Gatter.
+Das erste $H$ erzeugt $\ket+=(\ket0+\ket1)/\sqrt2$. In der zweiten Schaltung ändert ein zusätzliches $Z$ das Vorzeichen der Amplitude von $\ket1$, sodass $Z\ket+=\ket-=(\ket0-\ket1)/\sqrt2$. Unmittelbar vor dem letzten $H$ gilt in beiden Fällen $P(0)=P(1)=1/2$. Für die beiden Endzustände folgt aus Gleichung~\eqref{eq:h}
+\[
+ H\ket+=\frac12\binom{1+1}{1-1}=\ket0,\qquad
+ H\ket-=\frac12\binom{1-1}{1+1}=\ket1 .
+\]
+Die beiden Schaltungen liegen im Ordner \texttt{examples/}. Der C-Simulator liefert für \href{https://github.com/chabane95/Qubi/blob/main/examples/hh.qasm}{\texttt{hh.qasm}} am Ende $(P(0),P(1))=(1,0)$ und für \href{https://github.com/chabane95/Qubi/blob/main/examples/hzh.qasm}{\texttt{hzh.qasm}} das Paar $(0,1)$. Die \emph{relative} Phase bestimmt, bei welchem Ausgang die beiden Beiträge einander aufheben. Eine gemeinsame Phase $\mathrm e^{\ii\phi}$ aller Amplituden fällt beim Bilden des Betragsquadrats weg, auch nach einem weiteren unitären Gatter.
 
 \section{Vom Tensorprodukt zur Schleife in C}
 Für $n$ Qubits umfasst der Vektor $N=2^n$ Amplituden. Der Index im Array entspricht dem Binärwert des Basiszustands. Qubit $q[0]$ trägt das Gewicht $2^0$ und steht bei der Ausgabe ganz rechts. Für zwei Qubits hat der Vektor folglich die Reihenfolge $\ket{00},\ket{01},\ket{10},\ket{11}$. Ein Hadamard auf $q[0]$ ist in dieser Konvention $\id\otimes H$.
