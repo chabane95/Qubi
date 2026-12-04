@@ -26,6 +26,14 @@ Für die Zwischenwinkel habe ich das Z-Gatter durch eine Drehung $R_z(\theta)$ e
 
 Bei 60° ergibt sich für `1` eine Wahrscheinlichkeit von 25 %, bei 90° sind es 50 % und bei 120° sind es 75 %. Über alle 13 Winkel beträgt die größte absolute Abweichung der auf neun signifikante Stellen ausgegebenen Werte von der Kurve rund $4{,}49\cdot10^{-10}$. [Schaltung für 60°](examples/hrzh.qasm) · [Berechnete Werte (CSV)](data/phase-sweep.csv) · [Auswertung](scripts/phase_sweep.py)
 
+## Das Bell-Paar
+
+Ein Hadamard auf `q[0]` und ein CNOT von `q[0]` nach `q[1]` erzeugen aus `00` das Bell-Paar $\lvert\Phi^+\rangle=(\lvert 00\rangle+\lvert 11\rangle)/\sqrt{2}$. In der Z-Basis liefert jedes Qubit für sich mit gleicher Wahrscheinlichkeit `0` oder `1`. Kenne ich aber das Ergebnis eines Qubits, steht das des anderen fest. Das gilt auch, wenn ich beide in der X-Basis messe. Dort heißen die beiden möglichen Ergebnisse $+$ und $-$.
+
+![Gemeinsame Wahrscheinlichkeiten des Bell-Paars. In gleicher Basis sind nur die beiden Diagonalfelder mit je 50 Prozent besetzt. Bei verschiedenen Basen tragen alle vier Felder je 25 Prozent.](figures/bell-bases.png)
+
+Für jede der vier Basiswahlen präpariere ich dasselbe Bell-Paar neu. Die Zeile gibt das Ergebnis von `q[1]` an, die Spalte das von `q[0]`. Für die X-Messung setze ich direkt vor das Auslesen ein Hadamard auf das jeweilige Qubit. Wähle ich X nur auf einer Seite, sind alle vier Paare gleich wahrscheinlich. Aus dem Ergebnis eines Qubits lässt sich dann das andere nicht mehr vorhersagen. [Bell-Schaltung](examples/bell.qasm) · [Berechnete Wahrscheinlichkeiten (CSV)](data/bell-bases.csv) · [Auswertung](scripts/bell_bases.py)
+
 ## Drei Qubits
 
 Für die Quanten-Fouriertransformation (QFT) habe ich die ursprüngliche Gatterfolge mit einer Zerlegung verglichen. Beide stimmen bis auf eine globale Phase überein. Ändere ich im Original einen kontrollierten Phasenwinkel von π/4 auf π/8, ergibt sich für den Eingang `001` folgendes Bild. [QFT](examples/qft3.qasm) · [Zerlegung](examples/qft3-decomposed.qasm) · [Geänderter Winkel](examples/qft3-phase-error.qasm)
@@ -66,6 +74,7 @@ Die Linien zeigen die Rechnung, die Punkte jeweils 5.000 simulierte Reihen. Bei 
 - [x] Den QFT-Winkelfehler mit der idealen Rücktransformation am Ausgang `101` sichtbar gemacht.
 - [x] Die 95-%-Nachweisgrenze für 1.000 Messungen berechnet und mit simulierten Messreihen verglichen.
 - [x] Die Nachweisgrenzen bei 100, 1.000 und 10.000 Messungen verglichen.
-- [ ] Die Korrelationen eines Bell-Paars in der X- und in der Z-Basis berechnen.
+- [x] Die Korrelationen eines Bell-Paars in der X- und in der Z-Basis berechnet.
+- [ ] Drei Qubits im GHZ-Zustand präparieren und prüfen, welche Kombinationen von X-Messergebnissen auftreten.
 
 [Begleitender Projektartikel](https://doktorchabane.org/blog/qubi-quantenschaltungen/) · [Theorie und Praxis (PDF)](docs/Theorie-und-Praxis.pdf) · [LaTeX-Quelle](docs/Theorie-und-Praxis.tex)

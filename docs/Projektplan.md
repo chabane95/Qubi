@@ -22,7 +22,9 @@ Aus den von Qubi berechneten Wahrscheinlichkeiten habe ich einzelne Messungen ge
 
 ## Weitere Schaltungen
 
-Mit einer frei wählbaren Messbasis möchte ich zuerst die Korrelationen eines Bell-Paars untersuchen. Für drei Qubits bietet sich der GHZ-Zustand an. Als Beispiele für Algorithmen interessieren mich die Grover-Suche unter vier Einträgen und die Phasenschätzung mit zwei Auslesequbits. [Grovers Originalarbeit](https://arxiv.org/abs/quant-ph/9605043)
+Beim Bell-Paar kann ich aus dem Ergebnis eines Qubits das des anderen vorhersagen. Das gelingt, wenn ich beide in Z oder beide in X messe. Als Nächstes möchte ich drei Qubits im GHZ-Zustand präparieren. Wenn ich alle drei in X messe und zwei Ergebnisse kenne, lässt sich dann das dritte vorhersagen? [Messungen am Bell-Paar](../README.md#das-bell-paar)
+
+Als Beispiele für Algorithmen interessieren mich die Grover-Suche unter vier Einträgen und die Phasenschätzung mit zwei Auslesequbits. [Grovers Originalarbeit](https://arxiv.org/abs/quant-ph/9605043)
 
 Für die Teleportation eines Qubits fehlt noch eine andere Funktion. Hier muss eine Messung mitten in der Schaltung möglich sein, damit ihr Ergebnis die anschließende Korrektur am Zielqubit bestimmt. [Teleportationsprotokoll von Bennett et al.](https://doi.org/10.1103/PhysRevLett.70.1895)
 

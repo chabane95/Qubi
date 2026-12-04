@@ -24,7 +24,7 @@
   Überarbeitete Fassung vom 4.~Dezember 2026}
 \end{center}
 \begin{abstract}
-Qubi simuliert in C17 die Entwicklung reiner Quantenzustände und vergleicht für bis zu acht Qubits zwei unitäre Schaltungen auf der gesamten Rechenbasis. Eine Phasendrehung zwischen zwei Hadamard-Gattern ergibt die Interferenzkurve $P(1)=\sin^2(\theta/2)$. Bei der Drei-Qubit-Fouriertransformation verschiebt ein Winkelfehler von $-22{,}5^\circ$ für die Eingabe $\ket{001}$ vier Ausgangsphasen. Die acht Wahrscheinlichkeiten bleiben bei $1/8$. Nach der idealen Rücktransformation liefert $\ket{101}$ ein Fehlersignal mit $3{,}806\,\%$ Wahrscheinlichkeit. Im rauschfreien Modell sinkt die Winkelabweichung, die mit $95\,\%$ Wahrscheinlichkeit nachgewiesen wird, von $19{,}78^\circ$ bei 100 auf $1{,}98^\circ$ bei 10\,000 Messungen.
+Qubi simuliert in C17 reine Quantenzustände und vergleicht unitäre Schaltungen mit bis zu acht Qubits. Eine Phasendrehung zwischen zwei Hadamard-Gattern ergibt die Interferenzkurve $P(1)=\sin^2(\theta/2)$. Beim Bell-Paar $\ket{\Phi^+}$ stimmen die Einzelergebnisse in gemeinsamer $Z$- oder $X$-Basis stets überein. Bei der Drei-Qubit-Fouriertransformation verschiebt ein Winkelfehler von $-22{,}5^\circ$ für die Eingabe $\ket{001}$ vier Ausgangsphasen. Die acht Wahrscheinlichkeiten bleiben bei $1/8$. Nach der idealen Rücktransformation erscheint $\ket{101}$ mit $3{,}806\,\%$ Wahrscheinlichkeit. Im rauschfreien Modell sinkt die 95\,\%-Nachweisgrenze von $19{,}78^\circ$ bei 100 auf $1{,}98^\circ$ bei 10\,000 Messungen.
 \end{abstract}
 
 \section{Ein Qubit und die Rolle der Phase}
@@ -74,14 +74,44 @@ Bei $\theta=\pi/3,\,\pi/2$ und $2\pi/3$ ergibt die Simulation für $P(1)$ die We
 Für $n$ Qubits umfasst der Vektor $N=2^n$ Amplituden. Der Index im Array entspricht dem Binärwert des Basiszustands. Qubit $q[0]$ trägt das Gewicht $2^0$ und steht bei der Ausgabe ganz rechts. Für zwei Qubits hat der Vektor folglich die Reihenfolge $\ket{00},\ket{01},\ket{10},\ket{11}$. Ein Hadamard auf $q[0]$ ist in dieser Konvention $\id\otimes H$.
 
 \subsection{Der Bell-Zustand}
-Wir beginnen mit $\ket{00}$. Auf das Hadamard auf $q[0]$ folgt ein kontrolliertes $X$ mit $q[0]$ als Kontrolle und $q[1]$ als Ziel. In der Zwischenstufe hat nur einer der beiden Summanden ein gesetztes Kontrollbit. Es ergibt sich
+Die Schaltung \href{https://github.com/chabane95/Qubi/blob/main/examples/bell.qasm}{\texttt{examples/bell.qasm}} beginnt mit $\ket{00}$. Auf das Hadamard auf $q[0]$ folgt ein kontrolliertes $X$ mit $q[0]$ als Kontrolle und $q[1]$ als Ziel. In der Zwischenstufe hat nur einer der beiden Summanden ein gesetztes Kontrollbit. Es ergibt sich
 \begin{equation}
  \ket{00}
  \ \xrightarrow{\,H_0\,}\ \frac{\ket{00}+\ket{01}}{\sqrt2}
- \ \xrightarrow{\,\mathrm{CX}_{0\to1}\,}\ \frac{\ket{00}+\ket{11}}{\sqrt2}.
+ \ \xrightarrow{\,\mathrm{CX}_{0\to1}\,}\ \frac{\ket{00}+\ket{11}}{\sqrt2}=\ket{\Phi^+}.
  \label{eq:bell}
 \end{equation}
-Warum ist der Endzustand verschränkt? Für einen Produktzustand hätte die Koeffizientenmatrix die Form $C_{ab}=u_a v_b$ und damit Rang eins. Gleichung~\eqref{eq:bell} ergibt $C=\operatorname{diag}(1,1)/\sqrt2$ mit Determinante $1/2$. Ein Produkt zweier Einzelzustände kann diese Amplituden nicht ergeben. Bei Messung in der Rechenbasis treten $00$ und $11$ je zur Hälfte auf.
+Für einen Produktzustand hätte die Koeffizientenmatrix die Form $C_{ab}=u_a v_b$ und damit Rang eins. Gleichung~\eqref{eq:bell} ergibt $C=\operatorname{diag}(1,1)/\sqrt2$ mit Determinante $1/2$. Die beiden Qubits sind daher verschränkt~\cite[Abschn.~1.3.6 und 2.2.8]{nielsen}.
+
+\subsection{Das Bell-Paar in zwei Messbasen}
+Eine Messung von $Z$ unterscheidet $\ket0$ und $\ket1$, eine Messung von $X$ unterscheidet $\ket+$ und $\ket-$. Im Simulator genügt für eine $X$-Messung ein Hadamard unmittelbar vor der Auswertung in der Rechenbasis, denn $H\ket+=\ket0$ und $H\ket-=\ket1$. In beiden Basen codiert das Ausgabebit 0 den Eigenwert $+1$ und das Bit 1 den Eigenwert $-1$.
+
+Mit $\ket{\pm}=(\ket0\pm\ket1)/\sqrt2$ erhält man für denselben Bell-Zustand
+\begin{align}
+ \ket{\Phi^+}
+ &=\tfrac{1}{\sqrt2}\bigl(\ket{00}+\ket{11}\bigr)
+  =\tfrac{1}{\sqrt2}\bigl(\ket{++}+\ket{--}\bigr) \notag\\
+ &=\tfrac12\bigl(\ket{0+}+\ket{0-}+\ket{1+}-\ket{1-}\bigr).
+ \label{eq:bell-bases}
+\end{align}
+Bei gleicher Messbasis haben somit nur die beiden Ergebnisse mit übereinstimmenden Bits Gewicht, $P(00)=P(11)=1/2$. In der letzten Zeile steht $q[1]$ in der $Z$-Basis und $q[0]$ in der $X$-Basis. Alle vier Koeffizienten haben den Betrag $1/2$, also gilt für jedes Bitpaar $P=1/4$. Beim Vertauschen der beiden Qubits bleibt $\ket{\Phi^+}$ unverändert. Damit gilt dieselbe Verteilung für die umgekehrte Basiswahl.
+
+Für ein einzelnes Qubit ergibt das Summieren über das andere Bit in allen vier Fällen $P(0)=P(1)=1/2$. Für die gewählten Observablen $A$ auf $q[1]$ und $B$ auf $q[0]$ ist der Korrelator der Erwartungswert des Produkts ihrer Eigenwerte. Es gilt
+\begin{equation}
+ E_{AB}=\langle A\otimes B\rangle
+ =P_{AB}(00)+P_{AB}(11)-P_{AB}(01)-P_{AB}(10).
+ \label{eq:bell-correl}
+\end{equation}
+So ergibt sich $E_{ZZ}=E_{XX}=1$ und $E_{ZX}=E_{XZ}=0$ (Abbildung~\ref{fig:bell-bases}). Bei gleicher Basis legt das erste Ergebnis das zweite fest. Bei gemischten Basen sind die beiden Ergebnisse unabhängig. Auch eine gleichgewichtete statistische Mischung von $\ket{00}$ und $\ket{11}$ ergäbe $E_{ZZ}=1$. Für sie wäre $E_{XX}=0$. Die perfekte $XX$-Korrelation des Bell-Paars beruht auf der kohärenten Überlagerung.
+
+\begin{figure}[ht]
+ \centering
+ \IfFileExists{../build/bell-bases.pdf}
+   {\includegraphics[width=.90\linewidth]{../build/bell-bases.pdf}}
+   {\includegraphics[width=.90\linewidth]{bell-bases.png}}
+ \caption{Gemeinsame Ergebnisse für $\ket{\Phi^+}$ in den Messbasen $ZZ$, $XX$, $ZX$ und $XZ$. Eine Zeile entspricht dem Ergebnis auf $q[1]$, eine Spalte dem Ergebnis auf $q[0]$. Die Prozentwerte sind Born-Wahrscheinlichkeiten aus den Zustandsvektoren der QASM-Schaltungen im C-Simulator.}
+ \label{fig:bell-bases}
+\end{figure}
 
 \subsection{Gatter direkt auf den Amplituden}
 Für ein Ein-Qubit-Gatter $G=(g_{uv})$ auf Qubit $k$ setzen wir $m=2^k$. Zum Basisindex $j$ mit Zielbit null gehört der Partner $j+m$ mit Zielbit eins. Alle anderen Bits stimmen überein. Für jedes solche Paar gilt wie bei Jones et al.~\cite[Gl.~(1)]{quest}
@@ -119,6 +149,7 @@ Bei $U=\id$ und $V=Z$ stimmen die Nullspalten überein, also $p=1$. Für die zwe
 \subsection{Speicherbedarf und Laufzeit}
 Die C-Implementierung in \texttt{src/kettrace\_verify.c} speichert zu jedem Zeitpunkt zwei Zustandsvektoren. Ein Gatter auf einem Vektor kostet $O(N)$ Operationen. Für $G$ Gatter in beiden Schaltungen zusammen und $N$ Eingaben benötigt der vollständige Vergleich $O((G+1)N^2)$ Zeit und $O(N)$ zusätzlichen Speicher für die Zustände. Die erste Version begrenzt den vollständigen Vergleich auf acht Qubits und einen einzelnen Zustandsverlauf auf 20. Simuliert werden reine Zustände und unitäre Operationen aus einem Teilumfang von OpenQASM~2~\cite{qasm}.
 
+\clearpage
 \section{Drei-Qubit-Fouriertransformation}
 Für die Fouriertransformation verwenden wir die Konvention von Nielsen und Chuang~\cite[Abschn.~5.1]{nielsen} mit positivem Vorzeichen im Exponenten. Dieselbe Definition verwendet die Qiskit-Dokumentation~\cite{qft}. Für $N=8$ gilt
 \begin{equation}
