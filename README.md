@@ -1,116 +1,125 @@
 # Qubi
 
-Qubi ist ein Zustandsvektorsimulator für Quantenschaltungen, geschrieben in C. Ich untersuche damit, wie sich ein Fehler in einem Gatter bis zur Messung auswirkt. Bei meiner Fourier-Schaltung ändern sich zum Beispiel vier der acht Phasen, obwohl alle Ausgänge gleich wahrscheinlich bleiben. Mein Ziel ist, für solche Fälle eine Messung zu finden, die den Fehler verrät, und ihre Nachweisgrenze zu berechnen.
+Qubi is a state-vector simulator for quantum circuits, written in C. I use it to study how a gate error shows up in a measurement. In my three-qubit Fourier circuit, changing one gate angle shifts four output phases while all eight outcomes remain equally likely. The question is which measurement reveals the error, and how small an error that measurement can detect.
 
-Für ideale Schaltungen mit bis zu 20 Qubits gibt Qubi nach jedem Gatter die komplexen Amplituden und ihre Messwahrscheinlichkeiten aus. Bei bis zu acht Qubits kann ich zwei Gatterfolgen für alle Basiseingänge vergleichen. Dabei berücksichtigt Qubi die gemeinsame globale Phase. [Projektplan](docs/Projektplan.md) · [Literatur zu den Rechnungen](literature/README.md)
+Qubi reports the complex amplitudes and measurement probabilities after each gate for ideal circuits of up to 20 qubits. For up to eight qubits it can also compare two gate sequences on every computational basis input, allowing for one global phase shared across all inputs. [Project plan](docs/project-plan.md) · [Reading notes](literature/README.md)
 
-## Ein Qubit, zweimal Hadamard
+## One qubit and two Hadamard gates
 
-Ein einzelnes Qubit speichere ich als zwei komplexe Amplituden $\alpha$ und $\beta$. Das Hadamard-Gatter $H$ bildet daraus $(\alpha+\beta)/\sqrt{2}$ und $(\alpha-\beta)/\sqrt{2}$. Für den Start in `0` sind nach dem ersten Hadamard beide Amplituden gleich. Beim zweiten verschwindet ihre Differenz, und das Qubit kehrt in den Zustand `0` zurück. [Rechnung in C](src/qubit.c) · [Auswertung](scripts/hadamard.py)
+I store a qubit as two complex amplitudes, $\alpha$ and $\beta$. A Hadamard gate turns them into $(\alpha+\beta)/\sqrt{2}$ and $(\alpha-\beta)/\sqrt{2}$. Starting from `0`, the amplitudes are equal after the first gate. The second takes their difference at output `1`, so that amplitude vanishes and the qubit returns to `0`. [C implementation](src/qubit.c) · [Plot](scripts/hadamard.py)
 
-![Wahrscheinlichkeiten für 0 und 1. Am Anfang liegt der Zustand bei 0, nach dem ersten Hadamard sind beide Ausgänge gleich wahrscheinlich, nach dem zweiten liegt er wieder bei 0.](figures/hadamard.png)
+![Probabilities of 0 and 1. The qubit starts in 0, gives either outcome with equal probability after the first Hadamard, and returns to 0 after the second.](figures/hadamard.png)
 
-## Eine relative Phase sichtbar machen
+## Reading out a relative phase
 
-Für die zweite Rechnung habe ich zwischen die beiden Hadamard-Gatter ein Z-Gatter gesetzt. Es ändert nur das Vorzeichen von $\beta$. Vor dem letzten Hadamard steht deshalb einmal $(\lvert 0\rangle+\lvert 1\rangle)/\sqrt{2}$ und einmal $(\lvert 0\rangle-\lvert 1\rangle)/\sqrt{2}$. An dieser Stelle würde eine Messung in beiden Fällen zu gleichen Teilen `0` und `1` liefern.
+I inserted a Z gate between the two Hadamard gates. It changes the sign of $\beta$. Just before the final Hadamard, the two circuits give $(\lvert0\rangle+\lvert1\rangle)/\sqrt{2}$ and $(\lvert0\rangle-\lvert1\rangle)/\sqrt{2}$. A measurement at that point would give `0` or `1` with equal probability in either circuit.
 
-![Vergleich der beiden Simulationen. Vor dem letzten Hadamard wechselt das Z-Gatter das Vorzeichen der Amplitude von 1. Nach dem Hadamard steigt dadurch die Wahrscheinlichkeit für 1 von 0 auf 100 Prozent.](figures/relative-phase.png)
+![The Z gate reverses the sign of the amplitude of 1. After the final Hadamard, the probability of 1 changes from zero to one.](figures/relative-phase.png)
 
-Nach dem letzten Hadamard liefert die Schaltung ohne Z sicher `0`, die mit Z sicher `1`. Das Minuszeichen entspricht einer relativen Phase von π. Es entscheidet hier darüber, an welchem Ausgang sich die beiden Amplituden addieren. [Schaltung ohne Z](examples/hh.qasm) · [Schaltung mit Z](examples/hzh.qasm) · [Auswertung](scripts/relative_phase.py)
+After the final Hadamard the circuit without Z always gives `0`, and the circuit with Z always gives `1`. The minus sign corresponds to a relative phase of π and determines which output receives the two amplitudes in phase. [Circuit without Z](examples/hh.qasm) · [Circuit with Z](examples/hzh.qasm) · [Analysis](scripts/relative_phase.py)
 
-### Zwischenwinkel
+### Intermediate angles
 
-Für die Zwischenwinkel habe ich das Z-Gatter durch eine Drehung $R_z(\theta)$ ersetzt. Der Eingang ist wieder `0`. Bei 15° Schrittweite ergeben sich 13 Rechnungen von 0 bis π. Die Punkte zeigen die von Qubi ausgegebene Wahrscheinlichkeit für `1` nach dem zweiten Hadamard. Die Linie ist die Vorhersage $P(1)=\sin^2(\theta/2)$.
+Replacing Z with $R_z(\theta)$ lets me vary the angle in 15° steps from 0 to π, again starting in `0`. The 13 points give Qubi's probability of measuring `1` after the second Hadamard. The line gives the prediction $P(1)=\sin^2(\theta/2)$.
 
-![Wahrscheinlichkeit für 1 nach der Folge H, Rz, H. Die 13 berechneten Punkte liegen auf der Sinusquadratkurve. Bei π/3, π/2 und 2π/3 liegt die Wahrscheinlichkeit bei 25, 50 und 75 Prozent.](figures/phase-sweep.png)
+![The 13 simulated probabilities lie on the sine-squared curve. At π/3, π/2 and 2π/3, the probability of 1 is 25%, 50% and 75%, respectively.](figures/phase-sweep.png)
 
-Bei 60° ergibt sich für `1` eine Wahrscheinlichkeit von 25 %, bei 90° sind es 50 % und bei 120° sind es 75 %. Über alle 13 Winkel beträgt die größte absolute Abweichung der auf neun signifikante Stellen ausgegebenen Werte von der Kurve rund $4{,}49\cdot10^{-10}$. [Schaltung für 60°](examples/hrzh.qasm) · [Berechnete Werte (CSV)](data/phase-sweep.csv) · [Auswertung](scripts/phase_sweep.py)
+At 60°, 90° and 120° the probabilities are 25%, 50% and 75%. Across all 13 angles, the largest absolute difference from the curve is about $4.49\times10^{-10}$ using the nine significant figures printed by Qubi. [Circuit at 60°](examples/hrzh.qasm) · [Data](data/phase-sweep.csv) · [Analysis](scripts/phase_sweep.py)
 
-## Das Bell-Paar
+## The Bell pair
 
-Ein Hadamard auf `q[0]` und ein CNOT von `q[0]` nach `q[1]` erzeugen aus `00` das Bell-Paar $\lvert\Phi^+\rangle=(\lvert 00\rangle+\lvert 11\rangle)/\sqrt{2}$. In der Z-Basis liefert jedes Qubit für sich mit gleicher Wahrscheinlichkeit `0` oder `1`. Kenne ich aber das Ergebnis eines Qubits, steht das des anderen fest. Das gilt auch, wenn ich beide in der X-Basis messe. Dort heißen die beiden möglichen Ergebnisse $+$ und $-$.
+A Hadamard on `q[0]` followed by a CNOT from `q[0]` to `q[1]` prepares $\lvert\Phi^+\rangle=(\lvert00\rangle+\lvert11\rangle)/\sqrt{2}$ from `00`. Either qubit on its own gives a random Z result. Knowing one result fixes the other. The same holds when both are measured in X, where the possible outcomes are $+$ and $-$.
 
-![Gemeinsame Wahrscheinlichkeiten des Bell-Paars. In gleicher Basis sind nur die beiden Diagonalfelder mit je 50 Prozent besetzt. Bei verschiedenen Basen tragen alle vier Felder je 25 Prozent.](figures/bell-bases.png)
+![Joint Bell-pair probabilities. With matching bases the two diagonal cells each hold 50%. With different bases all four cells hold 25%.](figures/bell-bases.png)
 
-Für jede der vier Basiswahlen präpariere ich dasselbe Bell-Paar neu. Die Zeile gibt das Ergebnis von `q[1]` an, die Spalte das von `q[0]`. Für die X-Messung setze ich direkt vor das Auslesen ein Hadamard auf das jeweilige Qubit. Wähle ich X nur auf einer Seite, sind alle vier Paare gleich wahrscheinlich. Aus dem Ergebnis eines Qubits lässt sich dann das andere nicht mehr vorhersagen. [Bell-Schaltung](examples/bell.qasm) · [Berechnete Wahrscheinlichkeiten (CSV)](data/bell-bases.csv) · [Auswertung](scripts/bell_bases.py)
+I prepare the pair again for each choice of bases. Rows give the result on `q[1]`, columns the result on `q[0]`. To measure X, I apply a Hadamard to that qubit just before readout. With X on one side and Z on the other, all four pairs are equally likely. [Bell circuit](examples/bell.qasm) · [Data](data/bell-bases.csv) · [Analysis](scripts/bell_bases.py)
 
-## Der GHZ-Zustand
+## The GHZ state
 
-Für drei Qubits erweitere ich die Bell-Schaltung um ein zweites CNOT. Die Kontrolle bleibt `q[0]`, das neue Ziel ist `q[2]`. Aus `000` entsteht so der Zustand $(\lvert 000\rangle+\lvert 111\rangle)/\sqrt{2}$. Bei einer Messung aller drei Qubits in Z berechnet Qubi für `000` und `111` jeweils 50 %.
+For three qubits I add a second CNOT to the Bell circuit, with the same control `q[0]` and a new target `q[2]`. The input `000` becomes $(\lvert000\rangle+\lvert111\rangle)/\sqrt{2}$. Measuring all three qubits in Z gives `000` or `111` with 50% probability each.
 
-![Gemeinsame Wahrscheinlichkeiten des GHZ-Zustands. In Z treten nur 000 und 111 auf. In X haben die vier Tripel mit einer geraden Anzahl von Minuszeichen je 25 Prozent Wahrscheinlichkeit.](figures/ghz-bases.png)
+![Joint GHZ probabilities. Only 000 and 111 occur in Z. In X, each of the four triples with an even number of minus signs has probability 25%.](figures/ghz-bases.png)
 
-In der X-Basis treten vier Tripel auf, jedes mit 25 %. Betrachte ich nur zwei Qubits, sind alle vier Vorzeichenpaare gleich wahrscheinlich. Kenne ich beide Vorzeichen, steht das dritte fest. Sind die beiden gleich, ist das dritte `+`. Sind sie verschieden, ist es `−`. Das Produkt aller drei Vorzeichen ist also bei jeder Messung $+1$. [GHZ-Schaltung](examples/ghz.qasm) · [Berechnete Wahrscheinlichkeiten (CSV)](data/ghz-bases.csv) · [Auswertung](scripts/ghz_bases.py)
+In X there are four possible triples, each with probability 25%. Any two qubits give all four sign pairs with equal probability. Once I know both signs, I can predict the third. Matching signs give `+`, different signs give `−`. The product of all three signs is always $+1$. [GHZ circuit](examples/ghz.qasm) · [Data](data/ghz-bases.csv) · [Analysis](scripts/ghz_bases.py)
 
-### Eine Phase zwischen 000 und 111
+### A phase between 000 and 111
 
-Nach den beiden CNOT-Gattern drehe ich `q[0]` mit $R_z(\varphi)$. Dadurch erhält der Anteil $\lvert 111\rangle$ gegenüber $\lvert 000\rangle$ die Phase $\varphi$. In Z haben beide weiterhin je 50 % Wahrscheinlichkeit. Um die Phase zu sehen, messe ich alle drei Qubits in X und multipliziere ihre Vorzeichen.
+After the two CNOT gates, I apply $R_z(\varphi)$ to `q[0]`. This shifts the phase of $\lvert111\rangle$ by $\varphi$ relative to $\lvert000\rangle$. Both still have 50% probability in Z. To read out the phase I measure all three qubits in X and multiply their signs.
 
-![Mittelwert des Produkts der drei X-Messergebnisse über eine volle Periode. Die 25 Qubi-Punkte liegen auf der Kosinuskurve, mit einem Minimum bei π und Nulldurchgängen bei π/2 und 3π/2.](figures/ghz-phase.png)
+![Mean product of the three X outcomes over one period. The 25 Qubi points follow a cosine, reaching a minimum at π and crossing zero at π/2 and 3π/2.](figures/ghz-phase.png)
 
-Jeder Punkt fasst die acht von Qubi berechneten Wahrscheinlichkeiten bei einer Phase zusammen. Bei $\varphi=\pi/3$ ist das Produkt mit 75 % Wahrscheinlichkeit positiv und mit 25 % negativ. Sein Mittelwert ist also $0{,}75-0{,}25=0{,}5$. Bei $\pi/2$ sind beide Vorzeichen gleich wahrscheinlich, bei $\pi$ ist das Produkt immer negativ. Über die ganze Periode folgt der Mittelwert $\langle X\otimes X\otimes X\rangle=\cos\varphi$. [Werte für alle 25 Phasen (CSV)](data/ghz-phase.csv) · [Auswertung](scripts/ghz_phase.py)
+Each point combines the probabilities of the eight outcomes at one phase. At $\varphi=\pi/3$ the product is positive with probability 75% and negative with probability 25%, giving a mean of $0.75-0.25=0.5$. At $\pi/2$ the two signs are equally likely, and at $\pi$ the product is always negative. Over the full period, $\langle X\otimes X\otimes X\rangle=\cos\varphi$. [Data for all 25 phases](data/ghz-phase.csv) · [Analysis](scripts/ghz_phase.py)
 
-### Das Vorzeichen der GHZ-Phase
+### The sign of the GHZ phase
 
-Für $+\pi/3$ und $-\pi/3$ ergibt die Messung aller drei Qubits in X denselben Mittelwert $1/2$. Lese ich `q[2]` in Y aus und die beiden anderen weiter in X, bekomme ich $+\sqrt{3}/2$ und $-\sqrt{3}/2$. Für die Y-Messung genügen zwei Gatter vor dem Auslesen, erst $R_z(-\pi/2)$, dann ein Hadamard.
+At $+\pi/3$ and $-\pi/3$, measuring all three qubits in X gives the same mean product of $1/2$. When I measure `q[2]` in Y and the other two in X, the means are $+\sqrt{3}/2$ and $-\sqrt{3}/2$. On `q[2]`, the Y readout takes two gates, $R_z(-\pi/2)$ followed by a Hadamard.
 
-![Links die Qubi-Werte für XXX und YXX im Vergleich zu Kosinus und Sinus. Rechts die Wahrscheinlichkeit einer richtigen Vorzeichenentscheidung bei 1.000 YXX-Messungen. Sie erreicht 95 Prozent bei einem Phasenbetrag von 2,98 Grad.](figures/ghz-sign.png)
+![Left, the XXX and YXX correlations follow cosine and sine. Right, the probability of correctly identifying the sign in 1,000 YXX shots reaches 95% at a phase magnitude of 2.98°.](figures/ghz-sign.png)
 
-Wie nahe an null lassen sich die beiden Phasen noch unterscheiden? Ich nehme zwei gleich wahrscheinliche Möglichkeiten $+a$ und $-a$ an und präpariere den Zustand für jede der 1.000 Messungen neu. Die Mehrheit der Vorzeichenprodukte entscheidet, bei Gleichstand ein fairer Münzwurf. Im idealen Modell liegt die **95-%-Grenze bei einem Phasenbetrag von 2,9803°**. Bei 2° ist die Entscheidung in 86,51 % der Reihen richtig, bei 3° in 95,11 %. Die Prozentwerte sind aus der Binomialverteilung berechnet. [Daten](data/ghz-sign.csv) · [Schaltung und Auswertung](scripts/ghz_sign.py) · [Binomialrechnung](scripts/ghz_sign_stats.py)
+How close to zero can I still tell the two phases apart? I take $+a$ and $-a$ to be equally likely and prepare a fresh state for each of the 1,000 shots. The majority of the parity signs decides, with a fair coin toss for a tie. For ideal readout the **95% threshold is 2.9803°**. At 2° the decision is correct in 86.51% of runs, and at 3° it is correct in 95.11%. These probabilities come from the binomial distribution. [Data](data/ghz-sign.csv) · [Circuit and analysis](scripts/ghz_sign.py) · [Binomial calculation](scripts/ghz_sign_stats.py)
 
-### Ein Prozent Auslesefehler pro Qubit
+### One percent readout error per qubit
 
-Bei einem Phasenbetrag von 3° liefern 1.000 ideale YXX-Messungen in 95,11 % der Reihen das richtige Vorzeichen. Wird jedes Qubit unabhängig mit 1 % Wahrscheinlichkeit falsch abgelesen, sinkt der Anteil auf 94,04 %. Für 95 % richtige Entscheidungen steigt der nötige Phasenbetrag **von 2,9803° auf 3,1667°**, also um **0,1864° (6,25 %)**.
+At a phase magnitude of 3°, 1,000 ideal YXX shots give the correct sign in 95.11% of runs. If each qubit is read incorrectly with an independent probability of 1%, that fraction falls to 94.04%. The phase magnitude required for 95% success rises **from 2.9803° to 3.1667°**, an increase of **0.1864° (6.25%)**.
 
-![Erfolgswahrscheinlichkeit der Vorzeichenentscheidung bei 1.000 Messungen. Die Kurve für 1 Prozent Auslesefehler pro Qubit erreicht die 95-Prozent-Linie bei 3,1667 Grad, die ideale Kurve bei 2,9803 Grad.](figures/ghz-readout.png)
+![Probability of a correct sign decision with 1,000 shots. The curve for 1% readout error per qubit reaches 95% at 3.1667°, and the ideal curve reaches it at 2.9803°.](figures/ghz-readout.png)
 
-In der Rechnung kann jedes ausgelesene Bit von 0 auf 1 oder von 1 auf 0 kippen. Ein einzelner Fehler kehrt das Vorzeichenprodukt um, zwei Fehler heben sich auf, drei kehren es wieder um. Damit kehrt die Auslese das Produkt in 2,9404 % der Einzelmessungen um. Der Mittelwert des abgelesenen Produkts beträgt $0{,}941192\,\sin\varphi$. [Berechnete Werte (CSV)](data/ghz-readout.csv) · [Auswertung](scripts/ghz_readout.py)
+Each recorded bit can flip in either direction. One flipped bit reverses the product, two flips cancel, and three reverse it again. The readout reverses the parity in 2.9404% of shots. The measured mean product is $0.941192\sin\varphi$. [Data](data/ghz-readout.csv) · [Analysis](scripts/ghz_readout.py)
 
-## Drei Qubits
+### How many shots recover the ideal threshold?
 
-Für die Quanten-Fouriertransformation (QFT) habe ich die ursprüngliche Gatterfolge mit einer Zerlegung verglichen. Beide stimmen bis auf eine globale Phase überein. Ändere ich im Original einen kontrollierten Phasenwinkel von π/4 auf π/8, ergibt sich für den Eingang `001` folgendes Bild. [QFT](examples/qft3.qasm) · [Zerlegung](examples/qft3-decomposed.qasm) · [Geänderter Winkel](examples/qft3-phase-error.qasm)
+I fixed the phase magnitude at the unrounded ideal threshold for 1,000 shots, about 2.98030333°. With 1% readout error per qubit, 1,000 shots give the correct sign in 93.9189% of runs. **The minimum for 95% success is 1,129 shots**, or 129 more than the original 1,000 (+12.9%). At 1,128 shots the success probability is 94.9926%. At 1,129 it reaches 95.0077%.
 
-![QFT für die Eingabe 001. Oben liegen die Ausgangswahrscheinlichkeiten beider Schaltungen bei jeweils einem Achtel. Unten beträgt die Phasendifferenz für ungerade Indizes minus 22,5 Grad und für gerade Indizes null.](figures/qft-phase.png)
+![Sign-decision probability at a fixed phase magnitude. The close-up shows the last shot count below 95% and the first above it for noisy readout.](figures/ghz-readout-shots.png)
 
-Alle acht Ausgänge haben in beiden Rechnungen eine Wahrscheinlichkeit von 12,5 %. Bei den vier Bitfolgen mit einer `1` am Ende verschiebt sich die Phase um −22,5°, bezogen auf die Amplitude von `000`. [Auswertung](scripts/qft_phase.py)
+A fair tie-break gives adjacent odd and even shot counts the same success probability. This is why 1,129 and 1,130 shots give the same result. It also explains why 999 ideal shots already match the original 1,000-shot reference. [Data](data/ghz-readout-shots.csv) · [Analysis](scripts/ghz_readout_shots.py)
 
-### Auslesen mit der inversen QFT
+## The three-qubit Fourier circuit
 
-An beide Schaltungen habe ich dieselbe ideale inverse QFT angehängt. Mit `--uncompute examples/qft3.qasm` führt Qubi die Gatter der ursprünglichen QFT rückwärts aus und kehrt die Winkel ihrer kontrollierten Phasengatter um. Bei der idealen Schaltung landet die gesamte Wahrscheinlichkeit wieder beim Eingang `001`.
+I compared the quantum Fourier transform (QFT) with a decomposition of the same circuit. They agree up to a global phase. Changing one controlled phase angle in the original from π/4 to π/8 gives the following result for input `001`. [QFT](examples/qft3.qasm) · [Decomposition](examples/qft3-decomposed.qasm) · [Circuit with the angle error](examples/qft3-phase-error.qasm)
 
-![Wahrscheinlichkeiten nach der inversen QFT für alle acht Bitfolgen. Mit dem Winkelfehler sinkt die Wahrscheinlichkeit für 001 von 100 auf 96,19 Prozent. Bei 101 steigt sie von null auf 3,81 Prozent.](figures/qft-echo.png)
+![Three-qubit QFT on input 001. Both circuits give probability 1/8 for every output. The phase shift is −22.5° at odd indices and zero at even indices.](figures/qft-phase.png)
 
-Mit dem geänderten Winkel π/8 berechnet Qubi für `001` noch 96,19 %. Die restlichen 3,81 % entfallen auf `101`. Ein einziges Messergebnis `101` würde den Fehler in dieser idealisierten Rechnung verraten. Ein Ergebnis `001` ist mit beiden Schaltungen vereinbar. [Alle acht Ausgänge (CSV)](data/qft-echo.csv) · [Auswertung mit Qubi](scripts/qft_echo.py)
+All eight outcomes have probability 12.5%. The four bit strings ending in `1` acquire a phase shift of −22.5° relative to the amplitude of `000`. [Analysis](scripts/qft_phase.py)
 
-### Nachweis mit 1.000 Messungen
+### Readout with the inverse QFT
 
-Wie weit muss der Gatterwinkel von seinem Sollwert 45° abweichen, damit in 95 % der Reihen mindestens einmal `101` auftaucht? Für jeden Winkel habe ich mit Qubi die Wahrscheinlichkeit für `101` berechnet und daraus 5.000 Reihen zu je 1.000 unabhängigen Messungen simuliert. Der Eingang ist bei jeder Messung wieder `001`.
+I appended the same ideal inverse QFT to both circuits. With `--uncompute examples/qft3.qasm`, Qubi runs the original gates in reverse order and negates their controlled phase angles. In the ideal circuit all probability returns to the input `001`.
 
-![Nachweis eines Winkelfehlers bei 1.000 Messungen. Die Häufigkeit der Reihen mit mindestens einem Treffer 101 steigt mit dem Betrag der Winkelabweichung. Die theoretische Kurve erreicht 95 Prozent bei 6,27 Grad.](figures/qft-detection.png)
+![After the inverse QFT, the angle error reduces the probability of 001 from 100% to 96.19% and raises the probability of 101 from zero to 3.81%.](figures/qft-echo.png)
 
-Im idealen Modell liegt die **95-%-Nachweisgrenze bei 6,2704° Abweichung vom Sollwinkel**. Am Grenzwinkel beträgt die Chance auf `101` pro Messung nur 0,2991 %. In der Simulation trat `101` in 4.767 der 5.000 Reihen mindestens einmal auf (95,34 %). In den übrigen 233 Reihen blieb der Fehler unentdeckt. [Ergebnisse je Winkel (CSV)](data/qft-detection.csv) · [Simulation](scripts/qft_detection.py)
+With the changed angle π/8, Qubi gives 96.19% for `001` and 3.81% for `101`. One observation of `101` reveals the error in this idealized model. An observation of `001` is consistent with both circuits. [All eight outcomes](data/qft-echo.csv) · [Analysis](scripts/qft_echo.py)
 
-### Wie viel bringen mehr Messungen?
+### Detecting an error in 1,000 shots
 
-Bei 100 Messungen pro Reihe muss der Winkel um rund 19,78° vom Sollwert abweichen, damit in 95 % der Reihen mindestens einmal `101` auftritt. Bei 1.000 Messungen genügen 6,27°, bei 10.000 sind es 1,98°. In allen drei Fällen startet die Schaltung in `001`, und die inverse QFT ist ideal.
+How far must the gate angle deviate from its target of 45° for at least one `101` to appear in 95% of runs? For each angle I took the probability of `101` from Qubi and simulated 5,000 runs of 1,000 independent shots, each starting in `001`.
 
-![Nachweiswahrscheinlichkeit für den Ausgang 101 bei 100, 1.000 und 10.000 Messungen. Je größer die Messzahl, desto kleiner ist der Winkelfehler, bei dem die Kurve 95 Prozent erreicht.](figures/qft-shot-comparison.png)
+![The fraction of 1,000-shot runs containing at least one 101 increases with the size of the angle error. The theoretical curve reaches 95% at 6.27°.](figures/qft-detection.png)
 
-Die Linien zeigen die Rechnung, die Punkte jeweils 5.000 simulierte Reihen. Bei einem festen Fehler von 5° enthielten mit 100 Messungen nur 861 Reihen einen Treffer. Mit 1.000 Messungen waren es 4.278, mit 10.000 alle 5.000. Für kleine Winkel wächst die Trefferwahrscheinlichkeit pro Messung quadratisch mit dem Fehler. Für einen halb so großen Winkelfehler brauche ich deshalb ungefähr viermal so viele Messungen. [Ergebnisse für alle drei Messzahlen (CSV)](data/qft-shot-comparison.csv) · [Auswertung mit der Option `--compare-shots`](scripts/qft_detection.py)
+The **95% detection threshold is a deviation of 6.2704°**. At that angle a single shot has only a 0.2991% chance of producing `101`. In the simulation, 4,767 of 5,000 runs (95.34%) produced at least one hit. The remaining 233 missed the error. [Data by angle](data/qft-detection.csv) · [Simulation](scripts/qft_detection.py)
 
-## Stand
+### How much do more shots help?
 
-- [x] Ein Qubit mit zwei Hadamard-Gattern durchgerechnet.
-- [x] Eine relative Phase von π mit einem weiteren Hadamard sichtbar gemacht.
-- [x] Die Zwischenwinkel von 0 bis π durchgerechnet und mit $P(1)=\sin^2(\theta/2)$ verglichen.
-- [x] Den QFT-Winkelfehler mit der idealen Rücktransformation am Ausgang `101` sichtbar gemacht.
-- [x] Die 95-%-Nachweisgrenze für 1.000 Messungen berechnet und mit simulierten Messreihen verglichen.
-- [x] Die Nachweisgrenzen bei 100, 1.000 und 10.000 Messungen verglichen.
-- [x] Die Korrelationen eines Bell-Paars in der X- und in der Z-Basis berechnet.
-- [x] Für den GHZ-Zustand berechnet, wie zwei X-Messergebnisse das dritte festlegen.
-- [x] Den Mittelwert des Produkts der drei X-Messergebnisse für 25 relative Phasen berechnet.
-- [x] Das Vorzeichen der GHZ-Phase mit YXX ausgelesen und die 95-%-Grenze für 1.000 Messungen berechnet.
-- [x] Die 95-%-Grenze für ideale Auslese und für 1 % Auslesefehler pro Qubit verglichen.
-- [ ] Berechnen, wie viele Messungen bei 1 % Auslesefehler nötig sind, um die ideale Phasengrenze wieder zu erreichen.
+With 100 shots per run, the angle error must reach about 19.78° for 95% detection. With 1,000 shots the threshold falls to 6.27°, and with 10,000 to 1.98°. All three calculations use input `001` and an ideal inverse QFT.
 
-[Begleitender Projektartikel](https://doktorchabane.org/blog/qubi-quantenschaltungen/) · [Theorie und Praxis (PDF)](docs/Theorie-und-Praxis.pdf) · [LaTeX-Quelle](docs/Theorie-und-Praxis.tex)
+![Detection probability for outcome 101 with 100, 1,000 and 10,000 shots. The 95% threshold shifts to smaller angle errors as the shot count increases.](figures/qft-shot-comparison.png)
+
+The lines give the calculation. Each point summarizes 5,000 simulated runs. At a fixed error of 5°, 861 runs contained a hit with 100 shots, 4,278 with 1,000 shots, and all 5,000 with 10,000 shots. For small angles the single-shot hit probability grows quadratically with the error. Halving the detectable angle therefore takes about four times as many shots. [Data for all three shot counts](data/qft-shot-comparison.csv) · [Simulation with `--compare-shots`](scripts/qft_detection.py)
+
+## Progress
+
+- [x] Apply two successive Hadamard gates to one qubit.
+- [x] Read out a relative phase of π with a final Hadamard.
+- [x] Sweep the angle from 0 to π and compare with $P(1)=\sin^2(\theta/2)$.
+- [x] Reveal a QFT angle error at output `101` with the ideal inverse transform.
+- [x] Calculate the 95% detection threshold for 1,000 shots and compare with simulated runs.
+- [x] Compare detection thresholds at 100, 1,000 and 10,000 shots.
+- [x] Calculate Bell-pair correlations in the X and Z bases.
+- [x] Check how two X outcomes determine the third for the GHZ state.
+- [x] Calculate the mean product of the three X outcomes at 25 relative phases.
+- [x] Read out the sign of the GHZ phase with YXX and find the 95% threshold for 1,000 shots.
+- [x] Compare ideal readout with 1% readout error per qubit.
+- [x] Find the minimum shot count needed to recover the ideal phase threshold with 1% readout error.
+- [ ] Compare the two phase signs when a 0 and a 1 have different readout error rates.
+
+[Project article](https://doktorchabane.org/blog/qubi-quantenschaltungen/) · [Theory and practice (PDF, in German)](docs/Theorie-und-Praxis.pdf) · [LaTeX source](docs/Theorie-und-Praxis.tex)

@@ -1,4 +1,4 @@
-"""Gemeinsame Wahrscheinlichkeiten des GHZ-Zustands in der Z- und der X-Basis."""
+"""Joint outcome probabilities for the GHZ state in the Z and X bases."""
 
 import csv
 from pathlib import Path
@@ -22,22 +22,22 @@ def plot(distributions):
         for ax, (basis, final) in zip(axes, distributions.items()):
             labels = [symbol.replace("-", "−") for symbol in OUTCOMES[basis]]
             pairs = [first + second for first in labels for second in labels]
-            # Das linke Bit q₂ wählt die Zeile, die beiden rechten Bits
-            # q₁q₀ bestimmen die Spalte. So bleibt die Bitreihenfolge des C-Traces erhalten.
+            # The first bit q₂ picks the row. The last two bits q₁q₀ pick the
+            # column, preserving the simulator's bit order.
             matrix = [[final[f"{row}{col:02b}"] for col in range(4)] for row in range(2)]
             ax.pcolormesh(range(5), range(3), matrix, cmap=colors, vmin=0, vmax=0.5,
                           edgecolors="0.62", linewidth=0.4)
             for row, values in enumerate(matrix):
                 for col, value in enumerate(values):
-                    ax.text(col + 0.5, row + 0.5, f"{100 * value:.0f} %",
+                    ax.text(col + 0.5, row + 0.5, f"{value:.0%}",
                             ha="center", va="center", color="white" if value > 0.35 else "black")
             ax.set_title(basis * 3, fontsize=9, pad=5)
             ax.set(xlim=(0, 4), ylim=(2, 0), aspect="equal")
             ax.set_xticks([0.5, 1.5, 2.5, 3.5], pairs)
             ax.set_yticks([0.5, 1.5], labels)
             ax.tick_params(length=0, pad=3)
-        fig.supxlabel(r"Messergebnisse an $q_1 q_0$", fontsize=8, y=0.06)
-        fig.supylabel(r"Messergebnis an $q_2$", fontsize=8, x=0.018)
+        fig.supxlabel(r"Outcomes on $q_1 q_0$", fontsize=8, y=0.06)
+        fig.supylabel(r"Outcome on $q_2$", fontsize=8, x=0.018)
         (ROOT / "figures").mkdir(exist_ok=True)
         fig.savefig(ROOT / "figures/ghz-bases.png", dpi=600)
         fig.savefig(ROOT / "build/ghz-bases.pdf")

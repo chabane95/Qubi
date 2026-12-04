@@ -11,7 +11,7 @@ Complex complex_multiply(Complex a, Complex b)
 
 double probability(Complex amplitude)
 {
-    // Nach der Born-Regel ist das Betragsquadrat die Wahrscheinlichkeit für diesen Basiszustand.
+    // The Born rule gives the probability of this basis state as the squared magnitude.
     return amplitude.re * amplitude.re + amplitude.im * amplitude.im;
 }
 
@@ -23,7 +23,7 @@ void prepare_state(Complex *state, size_t length, size_t first, size_t second)
     if (first == second) {
         state[first].re = 1.0;
     } else {
-        // Beide Basiszustände sollen je mit Wahrscheinlichkeit 1/2 auftreten.
+        // Give each basis state a probability of one half.
         state[first].re = inv_sqrt_two;
         state[second].re = inv_sqrt_two;
     }
@@ -55,12 +55,12 @@ void apply_gate(Complex *state, size_t length, Gate gate)
     case H:
     case X:
     case CX:
-        // In der ersten Blockhälfte ist das Zielbit 0. Der Partner mit Zielbit 1
-        // liegt jeweils target Plätze weiter. Alle anderen Bits stimmen überein.
+        // The target bit is zero in the first half of each block. Its partner is
+        // target slots ahead and has the same value for every other bit.
         for (size_t block = 0; block < length; block += 2 * target) {
             for (size_t i = block; i < block + target; ++i) {
                 if (gate.kind == H) {
-                    // Summe und Differenz brauchen beide die ursprünglichen Amplituden.
+                    // Both the sum and the difference use the original amplitudes.
                     Complex a = state[i];
                     Complex b = state[i + target];
                     state[i] = (Complex){(a.re + b.re) * inv_sqrt_two,
@@ -81,8 +81,8 @@ void apply_gate(Complex *state, size_t length, Gate gate)
         }
         break;
     case RZ: {
-        // Die beiden Basiszustände erhalten entgegengesetzte halbe Winkel.
-        // Ihre relative Phase ändert sich dadurch um den ganzen Winkel.
+        // The basis states pick up opposite half angles, so their relative
+        // phase changes by the full angle.
         double cosine = cos(gate.angle / 2.0);
         double sine = sin(gate.angle / 2.0);
         for (size_t i = 0; i < length; ++i) {
@@ -92,7 +92,7 @@ void apply_gate(Complex *state, size_t length, Gate gate)
         break;
     }
     case CP: {
-        // Nur wenn beide Bits 1 sind, dreht sich die Amplitude. Ihr Betrag bleibt dabei gleich.
+        // When both bits are one, rotate the amplitude while preserving its magnitude.
         Complex phase = {cos(gate.angle), sin(gate.angle)};
         size_t both = first | second;
         for (size_t i = 0; i < length; ++i) {
@@ -103,7 +103,7 @@ void apply_gate(Complex *state, size_t length, Gate gate)
         break;
     }
     case SWAP:
-        // Ein Paar mit unterschiedlichen Bits nur einmal tauschen, sonst hebt sich SWAP auf.
+        // Swap each unequal pair once. A second swap would undo the first.
         for (size_t i = 0; i < length; ++i) {
             if ((i & (first | second)) == first) {
                 swap_amplitudes(&state[i], &state[i ^ (first | second)]);

@@ -1,4 +1,4 @@
-"""Nachweis des QFT-Winkelfehlers bei einer festen Zahl unabhängiger Messungen."""
+"""Detect a QFT angle error with a fixed number of independent shots."""
 
 import argparse
 import csv
@@ -28,8 +28,8 @@ def run_series(probability, rng, shots=SHOTS):
     total_hits = 0
     for _ in range(SERIES):
         hits = 0
-        # Bei jeder neuen Präparation kann 101 mit derselben Wahrscheinlichkeit
-        # auftreten. Ein einziger solcher Treffer genügt für den Nachweis.
+        # Every preparation gives 101 the same probability.
+        # One such outcome is enough to detect the error.
         for _ in range(shots):
             if rng.random() < probability:
                 hits += 1
@@ -41,7 +41,7 @@ def run_series(probability, rng, shots=SHOTS):
 
 def simulate(angles, shots=SHOTS, seed=SEED):
     before_gate, after_gate = IDEAL.read_text(encoding="ascii").split("cu1(pi/4) q[0], q[2];")
-    rng = random.Random(seed)  # Ein fortlaufender Zufallsstrom für die gesamte Winkelreihe.
+    rng = random.Random(seed)  # Use one random stream for the whole angle sweep.
     rows = []
     with tempfile.TemporaryDirectory() as directory:
         forward = Path(directory) / "forward.qasm"
@@ -54,7 +54,7 @@ def simulate(angles, shots=SHOTS, seed=SEED):
                 [BINARY, "trace", forward, "--uncompute", IDEAL, "--input", "001", "--show", "101"],
                 check=True, capture_output=True, text=True,
             )
-            # Qubi liefert die Wahrscheinlichkeit nach der idealen Rücktransformation.
+            # Qubi reports the probability after the ideal inverse QFT.
             probability = float(trace.stdout.rsplit("P(101)=", 1)[1])
             detected, hits = run_series(probability, rng, shots)
             p_theory = math.sin(delta / 2) ** 2
@@ -74,11 +74,11 @@ def simulate(angles, shots=SHOTS, seed=SEED):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--compare-shots", action="store_true",
-                        help="100, 1.000 und 10.000 Messungen pro Reihe vergleichen")
+                        help="compare 100, 1,000 and 10,000 shots per run")
     args = parser.parse_args()
 
-    # Der mittlere Datensatz verwendet dieselben Winkel und denselben
-    # Zufallsstartwert wie der ursprüngliche Versuch mit 1.000 Messungen.
+    # Reuse the angles and seed of the original 1,000-shot experiment
+    # for the middle series.
     angles = {SHOTS: [k / 2 for k in range(21)]}
     if args.compare_shots:
         angles[100] = [k * 2.5 for k in range(13)]

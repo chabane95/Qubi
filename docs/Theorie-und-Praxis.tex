@@ -4,7 +4,6 @@
 \usepackage[inner=24mm,outer=24mm,top=20mm,bottom=20mm,headsep=6mm]{geometry}
 \usepackage[hidelinks]{hyperref}
 \hypersetup{pdftitle={Qubi: Theorie und Praxis},pdfsubject={Zustandsvektoren und der Vergleich unitärer Schaltungen}}
-\graphicspath{{../figures/}}
 \newcommand{\ket}[1]{\lvert #1\rangle}
 \newcommand{\norm}[1]{\left\lVert #1\right\rVert_2}
 \newcommand{\ii}{\mathrm i}
@@ -62,9 +61,7 @@ Die Born-Regel liefert $P(0)=\cos^2(\theta/2)$ und $P(1)=\sin^2(\theta/2)$, also
 
 \begin{figure}[ht]
  \centering
- \IfFileExists{../build/phase-sweep.pdf}
-   {\includegraphics[width=.80\linewidth]{../build/phase-sweep.pdf}}
-   {\includegraphics[width=.80\linewidth]{phase-sweep.png}}
+ \includegraphics[width=.80\linewidth]{figures/phase-sweep.pdf}
  \caption{Wahrscheinlichkeit für den Ausgang $\ket1$ nach der Schaltung $H R_z(\theta)H$ bei Eingabe $\ket0$. Die Punkte stammen aus den vom C-Simulator berechneten Zustandsvektoren für $\theta=k\pi/12$, $k=0,\ldots,12$. Die Kurve zeigt $\sin^2(\theta/2)$ aus Gleichung~\eqref{eq:phase-sweep}.}
  \label{fig:phase-sweep}
 \end{figure}
@@ -106,9 +103,7 @@ So ergibt sich $E_{ZZ}=E_{XX}=1$ und $E_{ZX}=E_{XZ}=0$ (Abbildung~\ref{fig:bell-
 
 \begin{figure}[ht]
  \centering
- \IfFileExists{../build/bell-bases.pdf}
-   {\includegraphics[width=.90\linewidth]{../build/bell-bases.pdf}}
-   {\includegraphics[width=.90\linewidth]{bell-bases.png}}
+ \includegraphics[width=.90\linewidth]{figures/bell-bases.pdf}
  \caption{Gemeinsame Ergebnisse für $\ket{\Phi^+}$ in den Messbasen $ZZ$, $XX$, $ZX$ und $XZ$. Eine Zeile entspricht dem Ergebnis auf $q[1]$, eine Spalte dem Ergebnis auf $q[0]$. Die Prozentwerte sind Born-Wahrscheinlichkeiten aus den Zustandsvektoren der QASM-Schaltungen im C-Simulator.}
  \label{fig:bell-bases}
 \end{figure}
@@ -136,9 +131,7 @@ Wählt man zwei der drei $X$-Ergebnisse aus, tritt jede ihrer vier Vorzeichenkom
 
 \begin{figure}[ht]
  \centering
- \IfFileExists{../build/ghz-bases.pdf}
-   {\includegraphics[width=.90\linewidth]{../build/ghz-bases.pdf}}
-   {\includegraphics[width=.90\linewidth]{ghz-bases.png}}
+ \includegraphics[width=.90\linewidth]{figures/ghz-bases.pdf}
  \caption{Gemeinsame Born-Wahrscheinlichkeiten für $\ket{\mathrm{GHZ}^+}$ aus der C-Simulation. Die Zeilen geben das Ergebnis von $q[2]$ an, die Spalten das Ergebnispaar von $q[1]$ und $q[0]$. Links wird in der $Z$-Basis ausgewertet, rechts nach einem Hadamard auf jedem Qubit in der $X$-Basis.}
  \label{fig:ghz-bases}
 \end{figure}
@@ -169,9 +162,7 @@ Bei $\varphi=\pi/2$ hat jedes der acht Tripel die Wahrscheinlichkeit $1/8$. Beid
 
 \begin{figure}[ht]
  \centering
- \IfFileExists{../build/ghz-phase.pdf}
-   {\includegraphics[width=.88\linewidth]{../build/ghz-phase.pdf}}
-   {\includegraphics[width=.88\linewidth]{ghz-phase.png}}
+ \includegraphics[width=.88\linewidth]{figures/ghz-phase.pdf}
  \caption{Dreierkorrelation nach einer $R_z(\varphi)$-Rotation auf $q[0]$. Für jeden der 25 Winkel $\varphi=k\pi/12$ mit $k=0,\ldots,24$ wurde die Differenz der Paritätswahrscheinlichkeiten aus allen acht Ausgängen des C-Simulators berechnet (Kreise). Die größte Abweichung von $\cos\varphi$ (Linie) beträgt bei Verwendung der gerundeten Programmausgabe $1{,}8\cdot10^{-9}$.}
  \label{fig:ghz-phase}
 \end{figure}
@@ -207,14 +198,13 @@ Für $a\to0^+$ geht $D(a)$ gegen $1/2$. Auf dem betrachteten Intervall wächst $
 
 \begin{figure}[ht]
  \centering
- \IfFileExists{../build/ghz-sign.pdf}
-   {\includegraphics[width=.94\linewidth]{../build/ghz-sign.pdf}}
-   {\includegraphics[width=.94\linewidth]{ghz-sign.png}}
+ \includegraphics[width=.94\linewidth]{figures/ghz-sign.pdf}
  \caption{Vorzeichen der GHZ-Phase. \textbf{a}~$XXX$- und $YXX$-Korrelationen aus den acht Ausgängen des C-Simulators im Vergleich mit Kosinus und Sinus. \textbf{b}~Erfolgswahrscheinlichkeit der Vorzeichenentscheidung bei 1000 Messungen. Die Kurve folgt aus Gleichung~\eqref{eq:ghz-sign-binomial}, die Punkte aus derselben Binomialrechnung mit den Paritätswahrscheinlichkeiten der C-Ausgabe. Auswertung mit \href{https://github.com/chabane95/Qubi/blob/main/scripts/ghz_sign.py}{\texttt{ghz\_sign.py}} und \href{https://github.com/chabane95/Qubi/blob/main/scripts/ghz_sign_stats.py}{\texttt{ghz\_sign\_stats.py}}.}
  \label{fig:ghz-sign}
 \end{figure}
 
 \subsection{Ein Prozent Auslesefehler pro Qubit}
+\label{sec:readout}
 Bei der $YXX$-Messung kann bereits ein falsch gelesenes Bit das Vorzeichen des Produkts $S=s_2s_1s_0$ umkehren. Die Gatter seien ideal. Bei der Auslese werde jedes Bit mit Wahrscheinlichkeit $\varepsilon$ vertauscht, unabhängig von seinem Wert, den beiden anderen Bits und allen früheren Messungen. Dies entspricht dem Produkt dreier symmetrischer Ein-Qubit-Auslesekanäle~\cite{bravyi}.
 
 Das gemeldete Produkt $S_{\mathrm{aus}}$ hat das falsche Vorzeichen, wenn genau eines oder alle drei Bits kippen. Bei zwei Fehlern heben sich die Vorzeichenwechsel auf. Die Wahrscheinlichkeit einer falschen Parität und ihr Einfluss auf die Korrelation aus Gleichung~\eqref{eq:ghz-y-correlation} sind damit
@@ -240,11 +230,30 @@ Der benötigte Winkelbetrag steigt von $2{,}9803^\circ$ auf $3{,}1667^\circ$, al
 
 \begin{figure}[ht]
  \centering
- \IfFileExists{../build/ghz-readout.pdf}
-   {\includegraphics[width=.94\linewidth]{../build/ghz-readout.pdf}}
-   {\includegraphics[width=.94\linewidth]{ghz-readout.png}}
+ \includegraphics[width=.94\linewidth]{figures/ghz-readout.pdf}
  \caption{Richtige Vorzeichenentscheidung bei 1000 $YXX$-Messungen mit fehlerfreier Auslese und mit $1\,\%$ Auslesefehler pro Qubit. \textbf{a}~Verlauf für $0^\circ$ bis $6^\circ$. \textbf{b}~Ausschnitt um die 95\,\%-Grenze. Die Linien folgen aus der Binomialsumme mit $p_\varepsilon(a)$. Für die Punkte wendet \href{https://github.com/chabane95/Qubi/blob/main/scripts/ghz_readout.py}{\texttt{ghz\_readout.py}} den Auslesekanal auf die acht Born-Wahrscheinlichkeiten von Qubi an und wertet die resultierenden Paritätswahrscheinlichkeiten mit derselben Summe aus.}
  \label{fig:ghz-readout}
+\end{figure}
+
+\subsection{Messzahl bei festem Phasenbetrag}
+Wie viele Messungen gleichen den Auslesefehler aus, wenn die beiden möglichen Phasen gleich bleiben? Wir halten den Winkelbetrag $a_0=a_{95,0}$ fest, bei dem die ideale Auslese mit $N_0=1000$ Messungen genau $95\,\%$ erreicht. In die Rechnung geht der ungerundete Winkel ein ($a_0\simeq2{,}98030333^\circ$). Bei $1\,\%$ Auslesefehler pro Qubit beträgt die Wahrscheinlichkeit einer richtigen Einzelparität nach Gleichung~\eqref{eq:readout-single} dann $p=p_{0{,}01}(a_0)\simeq0{,}5244675343$.
+
+Für $N$ unabhängige Messungen sei $b_{N,k}=\binom{N}{k}p^k(1-p)^{N-k}$ die Wahrscheinlichkeit für genau $k$ richtige Einzelparitäten. Bei ungeradem $N$ gibt es immer eine Mehrheit. Bei geradem $N$ trägt ein Gleichstand mit halbem Gewicht zur Erfolgswahrscheinlichkeit $B_N(p)$ bei. Für $m\geq1$ ergibt sich
+\begin{align}
+ B_{2m-1}(p)&=\sum_{k=m}^{2m-1}b_{2m-1,k},\notag\\
+ B_{2m}(p)&=\sum_{k=m+1}^{2m}b_{2m,k}+\tfrac12 b_{2m,m}.
+ \label{eq:readout-shots}
+\end{align}
+Entfernt man aus $2m$ Ergebnissen ein zufällig gewähltes, bleibt jede echte Mehrheit erhalten. Bei Gleichstand sind beide Mehrheiten danach gleich wahrscheinlich. Die Erfolgswahrscheinlichkeit ist deshalb dieselbe wie bei $2m-1$ Messungen. Fügt man dagegen zu $2m$ Ergebnissen eines hinzu, verbessert sich die Entscheidung genau im bisherigen Gleichstandsfall, dort von $1/2$ auf $p$. Es folgt $B_{2m+1}(p)-B_{2m}(p)=b_{2m,m}(p-1/2)>0$ für das hier betrachtete $p$.
+
+Mit Auslesefehler ergeben 1000 Messungen am festen Winkel $93{,}9189\,\%$ richtige Entscheidungen. Für 1127 und 1128 Messungen liefert die Binomialformel $94{,}992635\,\%$, für 1129 und 1130 dagegen $95{,}007667\,\%$ (Abbildung~\ref{fig:ghz-readout-shots}). Mit den gerundeten Ausgaben von Qubi ergeben sich an diesen beiden Stufen $94{,}992636\,\%$ und $95{,}007668\,\%$. Damit genügen erstmals 1129 Messungen, also 129 mehr als die Referenz von 1000 ($+12{,}9\,\%$). Für die ideale Auslese erreichen bereits 999 Messungen dieselben $95\,\%$ wie 1000.
+
+\newpage
+\begin{figure}[ht]
+ \centering
+ \includegraphics[width=.94\linewidth]{figures/ghz-readout-shots.pdf}
+ \caption{Vorzeichenentscheidung zwischen $+a_0$ und $-a_0$ bei variabler Messzahl. \textbf{a}~Erfolgswahrscheinlichkeit für ideale und fehlerhafte Auslese. \textbf{b}~Abstand von $95\,\%$ in Prozentpunkten nahe der jeweiligen Mindestzahl $N_\mathrm{min}$. Die Linien folgen aus Gleichung~\eqref{eq:readout-shots} mit dem analytischen $p$. Für die Punkte verwendet \href{https://github.com/chabane95/Qubi/blob/main/scripts/ghz_readout_shots.py}{\texttt{ghz\_readout\_shots.py}} die acht $YXX$-Wahrscheinlichkeiten von Qubi für jedes Vorzeichen und den Auslesekanal aus Abschnitt~\ref{sec:readout}.}
+ \label{fig:ghz-readout-shots}
 \end{figure}
 
 \subsection{Gatter direkt auf den Amplituden}
@@ -329,9 +338,7 @@ Für die Eingabe $\ket{001}$ haben alle Amplituden $u_k$ des Originals und $v_k$
 \end{equation}
 \begin{figure}[ht]
  \centering
- \IfFileExists{../build/qft-phase.pdf}
-   {\includegraphics[width=.94\linewidth]{../build/qft-phase.pdf}}
-   {\includegraphics[width=.94\linewidth]{qft-phase.png}}
+ \includegraphics[width=.94\linewidth]{figures/qft-phase.pdf}
  \caption{Ausgabe für $\ket{001}$ bei $\theta=\pi/4$ und $\theta=\pi/8$. \textbf{a}~Die Wahrscheinlichkeiten beider Schaltungen fallen für alle acht Basiszustände bei $1/8$ zusammen. \textbf{b}~Phasendifferenz der geänderten gegenüber der ursprünglichen Schaltung, jeweils bezogen auf die Amplitude bei $k=0$. Für ungerade $k$ beträgt sie $-\pi/8$. Grundlage sind die vom C-Programm ausgegebenen Amplituden, ausgewertet mit \texttt{scripts/qft\_phase.py}.}
  \label{fig:phase}
 \end{figure}
@@ -367,9 +374,7 @@ Für $\delta=0$ kehrt der Zustand mit Wahrscheinlichkeit 1 nach $\ket{001}$ zur�
 
 \begin{figure}[ht]
  \centering
- \IfFileExists{../build/qft-echo.pdf}
-   {\includegraphics[width=.92\linewidth]{../build/qft-echo.pdf}}
-   {\includegraphics[width=.92\linewidth]{qft-echo.png}}
+ \includegraphics[width=.92\linewidth]{figures/qft-echo.pdf}
  \caption{Rücktransformation für die Eingabe $\ket{001}$. \textbf{a}~Wahrscheinlichkeiten nach dem Vorwärtslauf mit $\theta=\pi/4$ oder $\pi/8$ und derselben idealen inversen QFT. \textbf{b}~Differenz $P_{\pi/8}-P_{\pi/4}$ in Prozentpunkten. Die Abnahme bei $\ket{001}$ entspricht der Zunahme bei $\ket{101}$.}
  \label{fig:echo}
 \end{figure}
@@ -396,9 +401,7 @@ Für Abbildung~\ref{fig:detection} wurde $|\delta|$ von $0^\circ$ bis $10^\circ$
 \newpage
 \begin{figure}[ht]
  \centering
- \IfFileExists{../build/qft-detection.pdf}
-   {\includegraphics[width=.90\linewidth]{../build/qft-detection.pdf}}
-   {\includegraphics[width=.90\linewidth]{qft-detection.png}}
+ \includegraphics[width=.90\linewidth]{figures/qft-detection.pdf}
  \caption{Nachweiswahrscheinlichkeit in Abhängigkeit vom Betrag des Winkelfehlers. Die Kurve zeigt Gleichung~\eqref{eq:detection}. Die Punkte geben den Anteil der 5000 Reihen mit mindestens einem Treffer bei $\ket{101}$ an. Die vertikalen Balken sind punktweise 95\,\%-Wilson-Intervalle für diesen Anteil~\cite{wilson}.}
  \label{fig:detection}
 \end{figure}
@@ -433,9 +436,7 @@ Pro Winkel und Reihengröße wurden 5000 Reihen mit den Einzelwahrscheinlichkeit
 \newpage
 \begin{figure}[ht]
  \centering
- \IfFileExists{../build/qft-shot-comparison.pdf}
-   {\includegraphics[width=.94\linewidth]{../build/qft-shot-comparison.pdf}}
-   {\includegraphics[width=.94\linewidth]{qft-shot-comparison.png}}
+ \includegraphics[width=.94\linewidth]{figures/qft-shot-comparison.pdf}
  \caption{Nachweiswahrscheinlichkeit bei 100, 1000 und 10\,000 Messungen pro Reihe. Die Kurven zeigen $D_N$ aus Gleichung~\eqref{eq:detection} bis zum jeweils größten simulierten Winkel von $30^\circ$, $10^\circ$ bzw.\ $5^\circ$. Die Symbole geben den Anteil erfolgreicher Reihen an. Die Schnittpunkte mit der horizontalen Linie markieren die drei 95\,\%-Grenzen.}
  \label{fig:shot-comparison}
 \end{figure}

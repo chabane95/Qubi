@@ -1,4 +1,4 @@
-"""Vergleicht P(1) für H Rz(θ) H mit der analytischen Interferenzkurve."""
+"""Compare P(1) for H Rz(θ) H with the analytical interference curve."""
 
 import csv
 import math
@@ -24,7 +24,7 @@ def simulate():
             circuit.write_text(f"{before_angle}rz({k}*pi/12){after_angle}", encoding="ascii")
             trace = subprocess.run([BINARY, "trace", circuit, "--input", "0"],
                                    check=True, capture_output=True, text=True)
-            # Das letzte P(1) gehört zum Zustand nach dem zweiten Hadamard.
+            # The final P(1) is the probability after the second Hadamard gate.
             probabilities.append(float(trace.stdout.rsplit("P(1)=", 1)[1]))
     return probabilities
 
@@ -53,11 +53,11 @@ def main():
             label=r"$\sin^2(\theta/2)$")
     ax.plot(angles, probabilities, "o", markersize=4.5, markerfacecolor="white",
             markeredgecolor="black", markeredgewidth=0.8, label="Qubi")
-    ax.set_xlabel(r"Drehwinkel $\theta$ (rad)")
-    ax.set_ylabel(r"Wahrscheinlichkeit $P(1)$")
+    ax.set_xlabel(r"Rotation angle $\theta$ (rad)")
+    ax.set_ylabel(r"Probability $P(1)$")
     ax.set_xticks([0, math.pi / 4, math.pi / 2, 3 * math.pi / 4, math.pi],
                   ["0", r"$\pi/4$", r"$\pi/2$", r"$3\pi/4$", r"$\pi$"])
-    ax.set_yticks([0, 0.25, 0.5, 0.75, 1], ["0", "0,25", "0,5", "0,75", "1"])
+    ax.set_yticks([0, 0.25, 0.5, 0.75, 1], ["0", "0.25", "0.5", "0.75", "1"])
     ax.set_xlim(-0.09, math.pi + 0.09)
     ax.set_ylim(-0.05, 1.05)
     ax.tick_params(direction="in", top=True, right=True, length=3, width=0.65)

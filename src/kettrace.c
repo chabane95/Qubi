@@ -9,7 +9,7 @@ static const double tolerance = 1e-9;
 
 static void format_basis(char *bits, size_t basis, size_t qubits)
 {
-    // q[0] ist das niederwertigste Indexbit und steht im Bitstring ganz rechts.
+    // q[0] is the least significant bit and appears on the right of the bit string.
     for (size_t i = 0; i < qubits; ++i) {
         bits[qubits - i - 1] = (basis & ((size_t)1 << i)) != 0 ? '1' : '0';
     }
@@ -98,8 +98,8 @@ static void trace_gates(const Circuit *circuit, bool inverse, size_t step, Compl
     for (size_t i = 0; i < circuit->gate_count; ++i) {
         size_t index = inverse ? circuit->gate_count - 1 - i : i;
         Gate gate = circuit->gates[index];
-        // Für den Rückweg laufen die Gatter rückwärts. Rz und CP drehen dabei
-        // um den negativen Winkel. Die übrigen unterstützten Gatter sind selbstinvers.
+        // Undo the gates in reverse order. Rz and CP need the opposite angle.
+        // The other supported gates are their own inverses.
         if (inverse && (gate.kind == RZ || gate.kind == CP)) {
             gate.angle = -gate.angle;
         }

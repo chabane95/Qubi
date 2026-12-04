@@ -1,21 +1,21 @@
-#include <stdio.h>   // für printf, perror
-#include <stdlib.h>  // für calloc, free, exit
-#include <math.h>    // für sqrt, atan2, cos, sin
+#include <stdio.h>   // for printf, perror
+#include <stdlib.h>  // for calloc, free, exit
+#include <math.h>    // for sqrt, atan2, cos, sin
 
 // -------------------------------------------------------------------------
-// Framework Complex
+// Complex arithmetic
 // -------------------------------------------------------------------------
 //typedef struct{
 //  double first;
 //  double second;
 //} Pair;
 
-// Eine Komplexe Zahl kann vollständig durch zwei Reele Zahlen als (geordnetes) Pair dargestellt werden. Es sei z = a+ib. Wobei z->(a,b). Eine reele Zahl ist dann einfach Re(z) -> (a, 0) und eine imaginäre Im(z)-> (0, b). 
+// Store a complex number a + ib as the ordered pair (a, b). Real and imaginary numbers take the forms (a, 0) and (0, b).
 //typedef struct{
 //  double re, im;
 //} Complex;
-//typedef Pair Complex; // Complex ist jetzt ein Datentyp pair. 
-// Im folgenden sind ALLE grundrechenoperation in Kar. Koordinaten. Also NICHT in Polarkoordinaten. Da muss zb die Potenz addiert werden.
+//typedef Pair Complex; // Complex is an alias for Pair.
+// These operations use Cartesian coordinates. In polar coordinates multiplication would add the two phases.
 typedef struct {
   double re;
   double im;
@@ -59,58 +59,58 @@ double cLength(Complex z){
   return sqrt(z.re*z.re + z.im*z.im);
 }
 
-// Wandelt eine komplexe Zahl z = x + i y (kartesisch) in Polarkoordinaten um:
+// Convert the Cartesian coordinates of z = x + i y to polar coordinates.
 //   r     = |z|     = sqrt(x^2 + y^2)
 //   phi   = Arg(z)  = atan2(y, x)
-// Die Ergebnisse werden über out_r und out_phi zurückgegeben.
+// Return the magnitude and phase through out_r and out_phi.
 void toPolar(Complex z, double *out_r, double *out_phi){
-  // Betrag r = sqrt(re^2 + im^2)
+  // Magnitude r = sqrt(re^2 + im^2)
   *out_r   = sqrt(z.re * z.re + z.im * z.im);
-  // Winkel φ = atan2(im, re) (liefert φ in ]−π, π])
+  // The phase from atan2 is in radians.
   *out_phi = atan2(z.im, z.re);
 }
 
-// Erzeugt eine komplexe Zahl z aus den Polarkoordinaten (r, φ):
+// Recover z from its polar coordinates (r, φ).
 //   x = r * cos(φ)
 //   y = r * sin(φ)
 // z = x + i y
 Complex fromPolar(double r, double phi) {
   Complex c;
-  // Realteil x = r * cos(φ)
+  // Real part x = r * cos(φ)
   c.re = r * cos(phi);
-  // Imaginärteil y = r * sin(φ)
+  // Imaginary part y = r * sin(φ)
   c.im = r * sin(phi);
   return c;
 }
 // -------------------------------------------------------------------------
-// Framework of the Vectorspace-
+// Complex vectors
 // -------------------------------------------------------------------------
 
-// Auf den Stack zu arbeiten, macht nicht viel Sinn, da die Vektorlänge (2^n) zur Laufzeit varrieren kann. 
+// Allocate the vector on the heap because its length (2^n) is set at run time.
 typedef struct{
-  size_t length; // Anzahl der Elemente
-  Complex *data;  // Heap Atrray mit der Länge "length"
+  size_t length; // Number of elements
+  Complex *data;  // Heap array containing length elements
 } CVector;
 
 //init heap vector
 CVector initCVector(size_t n){
   CVector v;
   v.length = n;
-  v.data   = calloc(n, sizeof(*v.data)); // reserviert genau n*sizeof(*Vdata) Speicher. Im Vergleich zu MALLOC füllt calloc direkt den Vektor mit 0er. Also falls n = 2; data[2] = {0, 0}; Malloc reserviert nur Speicher aber UNINITIALISERT. Falls malloc, dann memset(v.data, 0, n*sizeof(double))
-  if (!v.data) { perror("calloc"); exit(1); } // Falls nicht genug Speicher, dann wird sofort abgebrochen. 
+  v.data   = calloc(n, sizeof(*v.data)); // calloc allocates and zeroes all n elements.
+  if (!v.data) { perror("calloc"); exit(1); } // Stop if the allocation fails.
   return v;
 }
 
 void freeCVector(CVector *v) {
-  free(v->data); // gibt Speicher wieder frei. Ohne das entstehen memory Leaks.
+  free(v->data); // Release the heap allocation.
   v->data   = NULL;
-  v->length = 0; // Vektor ist wieder leer.
+  v->length = 0; // Mark the vector as empty.
 }
 
-// --- VEKTOR OPERATIONEN ---
-// In folgenden werden die Operationen via out-Parameter berechnet. Also ergebnis wird mit einen Ziel in den Speicher eingetragen. out = a+b. 
+// --- VECTOR OPERATIONS ---
+// Store each result in the caller’s output vector. For addition, out = a + b.
 void addCVector(const CVector *a, const CVector *b, CVector *out) {
-  // Müssen const sein, ich will nix ändern.
+  // Both input vectors are read-only.
   // Todo: a->length == b->length == out->length
   for (size_t i = 0; i < a->length; ++i) {
       out->data[i] = cAdd(a->data[i], b->data[i]);
@@ -125,7 +125,7 @@ void subCVector(const CVector *a, const CVector *b, CVector *out) {
 }
 
 void scalarMultVecor(const CVector *a, Complex scalar, CVector *out){
-  // a->data[i] und out->data[i] sind jetzt Complex
+  // Both the input and the output contain complex numbers.
   for (size_t i=0; i< a->length; ++i){
     out->data[i] = cMult(scalar, a->data[i]); // r*(1, 2,3) 
   } 
@@ -152,17 +152,17 @@ int main(){
 
   //CVector v = initCVector(10);
   //for (size_t i = 0; i < v.length; ++i) {
-  //  v.data[i] = (Complex) i * 2.0;  // Ein Cast. Also size_t wird gecastet als double
+  //  v.data[i] = (Complex) i * 2.0;  // Convert the index to a floating-point value.
   //  printf("%f\n", v.data[i]);
   //}   //
-  //freeCVector(&v); // in the end: wieder freiräumen
+  //freeCVector(&v); // Release the vector after use.
 
   CVector v = initCVector(10);
 
     for (size_t i = 0; i < v.length; ++i) {
-        // Komplettes struct-Literal für Complex
+        // Initialize both components of the complex number.
         v.data[i] = (Complex){ (double)i * 2.0, 0.0 };
-        // Ausgabe beider Komponenten
+        // Print both components.
         printf("v[%zu] = (%.2f, %.2f)\n",
                i,
                v.data[i].re,

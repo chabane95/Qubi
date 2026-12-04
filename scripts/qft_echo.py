@@ -1,4 +1,4 @@
-"""Ausgangswahrscheinlichkeiten beider QFT-Schaltungen vor und nach dem Rücklauf."""
+"""Output probabilities for both QFT circuits before and after the inverse transform."""
 
 import csv
 import os
@@ -18,7 +18,7 @@ BASIS = [f"{index:03b}" for index in range(8)]
 def probabilities(circuit, echo=False):
     command = [BINARY, "trace", circuit, "--input", "001"]
     if echo:
-        # Bei beiden Vorwärtsvarianten wird dieselbe ideale QFT rückgängig gemacht.
+        # Apply the same ideal inverse QFT to both forward circuits.
         command.extend(["--uncompute", IDEAL])
     trace = subprocess.run(command, check=True, text=True, capture_output=True)
     final = {}
@@ -46,7 +46,7 @@ def main():
     fig, (population, difference) = plt.subplots(2, 1, sharex=True, figsize=(150 / 25.4, 80 / 25.4))
     fig.subplots_adjust(left=0.15, right=0.975, bottom=0.155, top=0.97, hspace=0.13)
 
-    # Der kleinere Marker bleibt auch bei übereinstimmenden Wahrscheinlichkeiten sichtbar.
+    # A smaller square keeps both markers visible when the two probabilities coincide.
     population.plot(BASIS, [100 * p for p in echo_ideal], "o", markersize=6.5,
                     markerfacecolor="none", markeredgecolor="black", markeredgewidth=0.8,
                     label=r"$\theta=\pi/4$")
@@ -61,10 +61,10 @@ def main():
     delta = [100 * (b - a) for a, b in zip(echo_ideal, echo_changed)]
     difference.axhline(0, color="0.5", linestyle="--", linewidth=0.55, zorder=0)
     difference.plot(BASIS, delta, "o", markersize=4, color="black")
-    difference.set_ylabel(r"$\Delta P$ (Prozentpunkte)")
+    difference.set_ylabel(r"$\Delta P$ (percentage points)")
     difference.set_ylim(-5, 5)
     difference.set_yticks([-4, -2, 0, 2, 4])
-    difference.set_xlabel(r"Basiszustand $k$")
+    difference.set_xlabel(r"Basis state $k$")
     difference.set_xlim(-0.45, len(BASIS) - 0.55)
     for ax, label in [(population, "a"), (difference, "b")]:
         ax.tick_params(direction="in", top=True, right=True, length=3, width=0.65)

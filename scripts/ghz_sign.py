@@ -1,4 +1,4 @@
-"""Vorzeichen einer GHZ-Phase aus dem Produkt der drei YXX-Messergebnisse."""
+"""Infer the sign of a GHZ phase from the product of three YXX outcomes."""
 
 import csv
 import math
@@ -15,7 +15,7 @@ from ghz_sign_stats import success_probability, threshold_radians
 def parity_weights(final):
     weights = [0.0, 0.0]
     for bits, probability in final.items():
-        # 0 kodiert den Eigenwert +1, 1 den Eigenwert −1.
+        # A 0 encodes the eigenvalue +1 and a 1 encodes −1.
         weights[bits.count("1") % 2] += probability
     return weights
 
@@ -30,7 +30,7 @@ def simulate(angles):
             preparation = ghz + f"\nrz({phi:.17g}) q[0];\n"
             xxx_even, xxx_odd = parity_weights(probabilities(preparation, "XXX", circuit))
             yxx_even, yxx_odd = parity_weights(probabilities(preparation, "YXX", circuit))
-            # Bei +φ spricht das Produkt +1 für das richtige Vorzeichen, bei −φ das Produkt −1.
+            # A positive product favors +φ, and a negative product favors −φ.
             p_correct = yxx_even if angle >= 0 else yxx_odd
             rows[angle] = {
                 "phi_deg": angle, "phi_rad": phi,
@@ -68,32 +68,32 @@ def plot(rows, coarse, fine, threshold):
                                   markersize=3.8, markerfacecolor="white", label=label))
         corr.axhline(0, color="0.68", linewidth=0.55, zorder=0)
         corr.set(xlim=(-1.65, 1.65), ylim=(-1.10, 1.10), xlabel=r"Phase $\varphi$ (rad)",
-                 ylabel="Dreiqubit-Korrelation")
+                 ylabel="Three-qubit correlation")
         corr.set_xticks([math.radians(a) for a in (-90, -60, 0, 60, 90)],
                         [r"$-\pi/2$", r"$-\pi/3$", "0", r"$\pi/3$", r"$\pi/2$"])
-        corr.set_yticks([-1, -0.5, 0, 0.5, 1], ["−1", "−0,5", "0", "0,5", "1"])
+        corr.set_yticks([-1, -0.5, 0, 0.5, 1], ["−1", "−0.5", "0", "0.5", "1"])
         corr.legend(handles=handles, loc="lower right", frameon=False, handlelength=2.3, fontsize=7)
 
         grid_deg = [6 * i / 300 for i in range(301)]
         prediction = [success_probability((1 + math.sin(math.radians(a))) / 2) for a in grid_deg]
         decision.plot(grid_deg, [100 * p for p in prediction], color="black", linewidth=1.15,
-                      label="Binomialmodell")
+                      label="Binomial model")
         decision.plot(fine, [100 * rows[a]["p_correct_1000_equal_priors"] for a in fine],
                       "o", markersize=3.8, markerfacecolor="white", markeredgecolor="black",
-                      markeredgewidth=0.75, label="aus Qubi-Paritäten")
+                      markeredgewidth=0.75, label="From Qubi parities")
         decision.plot([0, threshold, threshold], [95, 95, 50], color="0.45",
                       linestyle=(0, (3, 3)), linewidth=0.65, zorder=0)
-        decision.annotate("95 %", (0.18, 95), xytext=(0, -3), textcoords="offset points",
+        decision.annotate("95%", (0.18, 95), xytext=(0, -3), textcoords="offset points",
                           fontsize=7, va="top", color="0.28")
-        threshold_label = f"{threshold:.2f}°".replace(".", ",")
+        threshold_label = f"{threshold:.2f}°"
         decision.annotate(threshold_label, (threshold, 75), xytext=(3, 0),
                           textcoords="offset points", va="center", color="0.28", fontsize=7)
         decision.set(xlim=(-0.13, 6.13), ylim=(47.5, 102),
-                     xlabel=r"Phasenbetrag $a = |\varphi|$ (°)", ylabel="Richtige Entscheidung (%)")
+                     xlabel=r"Phase magnitude $a = |\varphi|$ (°)", ylabel="Correct sign decisions (%)")
         decision.set_xticks(range(7))
         decision.set_yticks(range(50, 101, 10))
         decision.legend(loc="lower right", frameon=False, fontsize=7, handlelength=1.8)
-        decision.set_title("1.000 Messungen", loc="right", fontsize=8, pad=4)
+        decision.set_title("1,000 shots", loc="right", fontsize=8, pad=4)
         for ax, tag in [(corr, "a"), (decision, "b")]:
             ax.tick_params(direction="in", top=True, right=True, length=3, width=0.65)
             ax.text(0, 1.035, tag, transform=ax.transAxes, ha="left", va="bottom",

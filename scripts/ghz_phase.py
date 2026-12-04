@@ -1,4 +1,4 @@
-"""Dreiqubit-Korrelation des GHZ-Zustands nach einer Phasendrehung."""
+"""Three-qubit correlation of a GHZ state after a phase rotation."""
 
 import csv
 import math
@@ -19,8 +19,8 @@ def simulate():
             phi = k * math.pi / 12
             preparation = ghz + f"\nrz({k}*pi/12) q[0];\n"
             final = probabilities(preparation, "XXX", circuit)
-            # Nach der X-Auslese steht jedes gesetzte Bit für ein Minuszeichen.
-            # Bei gerader Anzahl ist das Produkt +1, bei ungerader Anzahl −1.
+            # Each 1 in the X readout represents a minus sign. Their product
+            # is +1 for even parity and −1 for odd parity.
             p_even = sum(p for bits, p in final.items() if bits.count("1") % 2 == 0)
             p_odd = sum(p for bits, p in final.items() if bits.count("1") % 2 == 1)
             rows.append((k, phi, p_even, p_odd, p_even - p_odd, math.cos(phi)))
@@ -42,11 +42,11 @@ def plot(angles, correlation):
         ax.plot(angles, correlation, "o", markersize=4.2, markerfacecolor="white",
                 markeredgecolor="black", markeredgewidth=0.75, label="Qubi")
         ax.set(xlim=(-0.12, math.tau + 0.12), ylim=(-1.09, 1.09),
-               xlabel=r"Phasenwinkel $\varphi$ (rad)",
-               ylabel=r"Korrelation $\langle X_2 X_1 X_0\rangle$")
+               xlabel=r"Phase $\varphi$ (rad)",
+               ylabel=r"Correlation $\langle X_2 X_1 X_0\rangle$")
         ax.set_xticks([0, math.pi / 2, math.pi, 3 * math.pi / 2, math.tau],
                       ["0", r"$\pi/2$", r"$\pi$", r"$3\pi/2$", r"$2\pi$"])
-        ax.set_yticks([-1, -0.5, 0, 0.5, 1], ["−1", "−0,5", "0", "0,5", "1"])
+        ax.set_yticks([-1, -0.5, 0, 0.5, 1], ["−1", "−0.5", "0", "0.5", "1"])
         ax.tick_params(direction="in", top=True, right=True, length=3, width=0.65)
         ax.legend(loc="upper center", ncol=2, frameon=False, handlelength=2)
         (ROOT / "figures").mkdir(exist_ok=True)

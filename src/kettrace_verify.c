@@ -14,7 +14,7 @@ static void run_input(const Circuit *circuit, Complex *state, size_t length,
 
 static Complex alignment(const Complex *left, const Complex *right, size_t length)
 {
-    // Die Phase des Skalarprodukts <right|left> richtet right an left aus.
+    // The phase of the inner product <right|left> aligns right with left.
     Complex overlap = {0.0, 0.0};
     for (size_t i = 0; i < length; ++i) {
         Complex conjugate = {right[i].re, -right[i].im};
@@ -24,7 +24,7 @@ static Complex alignment(const Complex *left, const Complex *right, size_t lengt
     }
     double magnitude = hypot(overlap.re, overlap.im);
     if (magnitude == 0.0) {
-        // Bei orthogonalen Zuständen ist der Abstand für jede Phase gleich.
+        // For orthogonal states, every phase gives the same distance.
         return (Complex){1.0, 0.0};
     }
     return (Complex){overlap.re / magnitude, overlap.im / magnitude};
@@ -59,8 +59,8 @@ bool verify_circuits(const Circuit *left, const Circuit *right, double tolerance
     Complex *b = states + length;
     *result = (Verification){.equivalent = true};
 
-    // Jede Basiseingabe liefert eine Spalte der Schaltungsmatrix.
-    // Die an Spalte 0 bestimmte globale Phase muss für alle Spalten gelten.
+    // Each basis input gives one column of the circuit matrix.
+    // The global phase found for column zero must work for every column.
     for (size_t basis = 0; basis < length; ++basis) {
         run_input(left, a, length, basis, basis);
         run_input(right, b, length, basis, basis);
@@ -77,8 +77,8 @@ bool verify_circuits(const Circuit *left, const Circuit *right, double tolerance
             result->witness_error = state_distance(a, b, length, alignment(a, b, length));
             result->use_superposition = basis != 0 && result->witness_error <= tolerance;
             if (result->use_superposition) {
-                // Für sich genommen passt diese Spalte bis auf eine Phase. In der Überlagerung
-                // mit der ersten Basiseingabe wird der relative Phasenfehler sichtbar.
+                // This column agrees up to its own phase. A superposition with the
+                // first basis input exposes the relative phase error.
                 run_input(left, a, length, 0, basis);
                 run_input(right, b, length, 0, basis);
                 result->witness_error = state_distance(a, b, length, alignment(a, b, length));

@@ -1,4 +1,4 @@
-"""Abbildung zum Vergleich in examples/qft3*.qasm. Benötigt Matplotlib."""
+"""Compare the output phases of the three-qubit QFT circuits."""
 
 import cmath
 import math
@@ -19,7 +19,7 @@ def final_state(filename):
         [BINARY, "trace", ROOT / "examples" / filename, "--input", "001"],
         capture_output=True, check=True, text=True,
     )
-    # Nach dem letzten Gatter gibt trace für drei Qubits alle acht Amplituden aus.
+    # For three qubits the last eight trace entries are the final amplitudes.
     amplitudes = {}
     for row in trace.stdout.splitlines()[-len(BASIS):]:
         ket, real, imaginary, _ = row.split()
@@ -31,7 +31,7 @@ def main():
     original = final_state("qft3.qasm")
     changed = final_state("qft3-phase-error.qasm")
 
-    # 000 dient in jeder Schaltung als Phasenreferenz. Eine globale Phase fällt so weg.
+    # Referencing each circuit to 000 cancels its global phase.
     phase_shift = []
     for bits in BASIS:
         original_relative = original[bits] / original["000"]
@@ -45,7 +45,7 @@ def main():
     fig, (population, phase) = plt.subplots(2, 1, sharex=True, figsize=(160 / 25.4, 76 / 25.4))
     fig.subplots_adjust(left=0.125, right=0.98, bottom=0.16, top=0.97, hspace=0.13)
 
-    # Offene Kreise und kleinere Quadrate bleiben bei gleichem Betrag übereinander sichtbar.
+    # Open circles and small squares show both series where their probabilities coincide.
     population.plot(BASIS, [100 * abs(original[k])**2 for k in BASIS], "o",
                     markersize=6.5, markerfacecolor="none", markeredgecolor="black",
                     markeredgewidth=0.8, label=r"$\theta=\pi/4$")
@@ -53,7 +53,7 @@ def main():
                     markersize=2.8, color="#0072B2", label=r"$\theta=\pi/8$")
     population.set_ylabel(r"$P_\theta(k)$ (%)")
     population.set_ylim(0, 15.5)
-    population.set_yticks([0, 6.25, 12.5], ["0", "6,25", "12,5"])
+    population.set_yticks([0, 6.25, 12.5], ["0", "6.25", "12.5"])
     population.legend(loc="lower right", ncol=2, frameon=False, handlelength=1.2,
                       handletextpad=0.5, columnspacing=1.5)
 
@@ -62,7 +62,7 @@ def main():
     phase.set_ylabel(r"$\Delta\varphi(k)$ (rad)")
     phase.set_ylim(-math.pi * 0.16, math.pi * 0.035)
     phase.set_yticks([-math.pi / 8, -math.pi / 16, 0], [r"$-\pi/8$", r"$-\pi/16$", "0"])
-    phase.set_xlabel(r"Basiszustand $k$")
+    phase.set_xlabel(r"Basis state $k$")
     phase.set_xlim(-0.45, len(BASIS) - 0.55)
 
     for ax, label in [(population, "a"), (phase, "b")]:

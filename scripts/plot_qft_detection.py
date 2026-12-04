@@ -1,4 +1,4 @@
-"""Nachweis des Phasenfehlers durch mindestens einen Treffer in 101."""
+"""Detect a phase error from at least one 101 outcome."""
 
 import math
 from pathlib import Path
@@ -16,13 +16,13 @@ STYLE = {
 
 
 def theory_percent(angle_deg, shots):
-    # Der Gegenfall zum Nachweis ist, 101 bei allen Messungen zu verfehlen.
+    # The error goes undetected only if every shot misses 101.
     p_hit = math.sin(math.radians(angle_deg) / 2) ** 2
     return -100 * math.expm1(shots * math.log1p(-p_hit))
 
 
 def wilson_interval(detected, series):
-    """95-%-Intervall für den Anteil der Reihen mit mindestens einem Treffer."""
+    """95% Wilson interval for the fraction of runs with at least one hit."""
     z = NormalDist().inv_cdf(0.975)
     fraction = detected / series
     scale = 1 + z**2 / series
@@ -54,19 +54,19 @@ def plot(rows, threshold_deg):
         fig.subplots_adjust(left=0.125, right=0.975, bottom=0.20, top=0.96)
         ax.plot([0, threshold_deg, threshold_deg], [95, 95, 0],
                 color="0.45", linestyle=(0, (3, 3)), linewidth=0.65)
-        ax.annotate("95 %", (0.25, 95), xytext=(0, -3), textcoords="offset points",
+        ax.annotate("95%", (0.25, 95), xytext=(0, -3), textcoords="offset points",
                     va="top", fontsize=7, color="0.25")
-        threshold_label = f"{threshold_deg:.2f}".replace(".", ",") + "°"
+        threshold_label = f"{threshold_deg:.2f}°"
         ax.annotate(threshold_label, (threshold_deg, 51), xytext=(4, 0),
                     textcoords="offset points", va="center", color="0.25")
-        ax.plot(grid, theory, color="#0072B2", linewidth=1.2, label="Theorie")
+        ax.plot(grid, theory, color="#0072B2", linewidth=1.2, label="Theory")
         ax.errorbar(angles, measured, yerr=[lower_errors, upper_errors],
                     fmt="o", markersize=3.3, markerfacecolor="white", markeredgewidth=0.7,
                     color="black", capsize=1.7, elinewidth=0.65,
-                    label="Simulation (95-%-Wilson-Intervall)")
+                    label="Simulation (95% Wilson interval)")
         ax.set(xlim=(-0.23, max(angles) + 0.23), ylim=(-3.5, 104),
-               xlabel=r"Betrag des Phasenfehlers $|\delta|$ (°)",
-               ylabel="Nachweiswahrscheinlichkeit (%)")
+               xlabel=r"Phase error magnitude $|\delta|$ (°)",
+               ylabel="Detection probability (%)")
         ax.set_xticks(range(0, math.floor(max(angles)) + 1, 2))
         ax.set_yticks(range(0, 101, 20))
         ax.tick_params(direction="in", top=True, right=True, length=3, width=0.65)
@@ -81,7 +81,7 @@ def plot(rows, threshold_deg):
 
 
 def plot_shot_comparison(rows):
-    """Theorie und simulierte Serien für drei Messzahlen auf derselben Winkelachse."""
+    """Compare theory and simulated runs at three shot counts on the same angle scale."""
     styles = [
         (100, "#333333", "-", "o"),
         (1_000, "#0072B2", "--", "s"),
@@ -92,7 +92,7 @@ def plot_shot_comparison(rows):
         fig, ax = plt.subplots(figsize=(149 / 25.4, 79 / 25.4))
         fig.subplots_adjust(left=0.11, right=0.975, bottom=0.19, top=0.96)
         ax.axhline(95, color="0.55", linewidth=0.65, zorder=0)
-        ax.annotate("95 %", (0.50 * max_angle, 95), xytext=(0, 3),
+        ax.annotate("95%", (0.50 * max_angle, 95), xytext=(0, 3),
                     textcoords="offset points", ha="center", color="0.35", fontsize=7)
         handles = []
         for shots, color, line, marker in styles:
@@ -106,21 +106,21 @@ def plot_shot_comparison(rows):
             ax.plot(angles, fractions, linestyle="none", marker=marker, markersize=3.6,
                     color=color, markerfacecolor="none", markeredgewidth=0.8, zorder=3)
 
-            # Der genaue Grenzwinkel wurde für jede Messzahl mitsimuliert.
+            # Each series includes the angle at its exact detection threshold.
             threshold = min(group, key=lambda row: abs(row["p_detect_theory"] - 0.95))
-            label_n = f"{shots:,}".replace(",", ".")
-            label_angle = f"{threshold['abs_error_deg']:.2f}°".replace(".", ",")
+            label_n = f"{shots:,}"
+            label_angle = f"{threshold['abs_error_deg']:.2f}°"
             handles.append(Line2D([], [], color=color, linestyle=line, linewidth=1.15,
                                   marker=marker, markersize=3.6, markerfacecolor="none",
                                   label=f"{label_n}  ({label_angle})"))
 
         ax.set(xlim=(-0.018 * max_angle, 1.018 * max_angle), ylim=(-3.5, 105),
-               xlabel=r"Betrag des Phasenfehlers $|\delta|$ (°)",
-               ylabel="Nachweiswahrscheinlichkeit (%)")
+               xlabel=r"Phase error magnitude $|\delta|$ (°)",
+               ylabel="Detection probability (%)")
         ax.set_yticks(range(0, 101, 20))
         ax.tick_params(direction="in", top=True, right=True, length=3, width=0.65)
         ax.legend(handles=handles, loc="lower right", frameon=False, handlelength=2.7,
-                  title="Messungen je Reihe (95-%-Grenze)", title_fontsize=8, fontsize=8,
+                  title="Shots per run (95% threshold)", title_fontsize=8, fontsize=8,
                   alignment="left", borderaxespad=0.75)
         (ROOT / "figures").mkdir(exist_ok=True)
         (ROOT / "build").mkdir(exist_ok=True)

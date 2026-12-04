@@ -1,21 +1,22 @@
-"""Vorzeichenentscheidung aus 1.000 unabhängigen Paritätsmessungen."""
+"""Infer the sign of a phase from independent parity measurements."""
 
 import math
 
 
-def success_probability(p_correct):
-    """Wahrscheinlichkeit für eine richtige Mehrheit, bei Gleichstand entscheidet das Los."""
+def success_probability(p_correct, shots=1000):
+    """Return the probability of a correct majority vote with a fair coin toss for ties."""
     if not 0 <= p_correct <= 1:
-        raise ValueError("p_correct muss zwischen 0 und 1 liegen.")
+        raise ValueError("p_correct must be between 0 and 1.")
+    if not isinstance(shots, int) or isinstance(shots, bool) or shots < 1:
+        raise ValueError("shots must be a positive integer.")
     if p_correct in (0, 0.5, 1):
         return float(p_correct)
 
-    shots = 1000
     half = shots // 2
     p = p_correct
     q = 1 - p
-    # Am häufigsten ist k = floor((n + 1)p). Dort setzen wir das Gewicht auf 1
-    # und berechnen die Nachbarn aus dem Verhältnis zweier Binomialterme.
+    # Start with weight 1 at the most likely count. Ratios of neighboring
+    # binomial terms give the remaining weights without large factorials.
     mode = int((shots + 1) * p)
     weights = [0.0] * (shots + 1)
     weights[mode] = 1.0
@@ -24,12 +25,14 @@ def success_probability(p_correct):
     for k in range(mode, shots):
         weights[k + 1] = weights[k] * ((shots - k) * p) / ((k + 1) * q)
 
-    wins = math.fsum(weights[half + 1:]) + 0.5 * weights[half]
+    wins = math.fsum(weights[half + 1:])
+    if shots % 2 == 0:
+        wins += 0.5 * weights[half]
     return wins / math.fsum(weights)
 
 
 def threshold_radians():
-    """Kleinster Phasenbetrag in [0, π/2] mit 95 % richtigen Entscheidungen."""
+    """Smallest phase magnitude in [0, π/2] yielding 95% correct votes at 1,000 shots."""
     low, high = 0.0, math.pi / 2
     for _ in range(56):
         angle = (low + high) / 2

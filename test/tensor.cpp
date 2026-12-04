@@ -11,9 +11,9 @@ class Tensor{
   std::vector<size_t> _strides;   
   std::vector<type> _data;      
   public:
-  // Konstruktor
+  // Constructor
   Tensor(const std::vector<size_t>& shape);
-  // Destruktor.
+  // Destructor
   ~Tensor(){ std::cout << "Tensor free." << std::endl;}
 
   // getter
@@ -23,7 +23,7 @@ class Tensor{
 
   // setter 
   void set(const std::vector<size_t>& idx, type value);
-  // Flache Ausgabe aller Elemente
+  // Print all elements in storage order.
   void print() const;
 };
 
@@ -43,7 +43,7 @@ void Tensor<type>::set(const std::vector<size_t>& idx, type value) {
 
 int main(void){
   Tensor<int> t({3,3});
-    // Beispiel: Setze einige Werte
+    // Set three entries in the example tensor.
     t.set({0,0}, 1);
     t.set({0,1}, 2);
     t.set({1,2}, 5);
@@ -52,35 +52,35 @@ int main(void){
 
 
 // ---------------------------------------------------------------
-/* Methoden Implementierungen.*/
+/* Method definitions.*/
 // ---------------------------------------------------------------
 template<typename type>
 Tensor<type>::Tensor(const std::vector<size_t>& shape)
   : _shape(shape){
-    size_t rank = _shape.size(); // rank = shape.size(), shape per Def std::vector.
-    // Calculating now Strides and offset.
-    _strides.resize(rank); // strides auf die selbe dim wie rank bringen. 
+    size_t rank = _shape.size(); // The rank is the number of axes.
+    // Compute row-major strides.
+    _strides.resize(rank); // One stride per axis.
     _strides[rank-1] = 1;
     for (int k = int(rank) - 2; k >= 0; --k) {
       _strides[k] = _strides[k+1] * _shape[k+1];
     } 
 
-    // Gesamtzahl der Elemente; Produkte aller shapes.
+    // The product of the axis lengths gives the element count.
     size_t total = 1;
     for (size_t i=0; i<_shape.size(); ++i){
-      assert(_shape[i]>0 && "Dimension muss > 0 sein. ");
+      assert(_shape[i]>0 && "Axis length must be positive.");
       total *= _shape[i];
     }
     _data.resize(total); 
-    std::cout << "Tensor mit Form [";
+    std::cout << "Created tensor with shape [";
     for (size_t i=0; i<rank; ++i){
       std::cout << _shape[i];
       if (i+1 < rank) std::cout << "x";
     }
-    std::cout << "] "     // Shape-Klammer schließen
-          << "und insgesamt " 
-          << total   // Gesamtzahl der Elemente
-          << " Elemente angelegt.\n";
+    std::cout << "] "     // Close the shape brackets.
+          << "and a total of "
+          << total   // Number of elements
+          << " elements.\n";
 }
 
 //----------------------------------------------------------------

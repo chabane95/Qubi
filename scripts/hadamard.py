@@ -1,4 +1,4 @@
-"""Zeichnet die Wahrscheinlichkeiten aus der C-Demo. Benötigt Matplotlib."""
+"""Plot the outcome probabilities reported by the C demo."""
 
 import os
 from pathlib import Path
@@ -17,22 +17,22 @@ def main():
     for line in demo.stdout.splitlines():
         if line.lstrip().startswith("|"):
             probability, value = line.split()[-1].split("=")
-            bit = probability[2]  # Der Ausdruck P(0) bzw. P(1) gibt den Messwert an.
+            bit = probability[2]  # The digit in P(0) or P(1) identifies the outcome.
             probabilities[bit].append(100 * float(value))
 
     plt.rcParams.update({
         "font.size": 7, "font.sans-serif": ["Arial", "Liberation Sans", "DejaVu Sans"],
         "axes.linewidth": 0.65,
     })
-    stages = ["Start", "Nach dem ersten H", "Nach dem zweiten H"]
+    stages = ["Initial state", "After the first H", "After the second H"]
     fig, ax = plt.subplots(figsize=(112 / 25.4, 53 / 25.4))
     fig.subplots_adjust(left=0.15, right=0.97, bottom=0.17, top=0.82)
 
-    # Nach dem ersten H fallen die beiden Punkte zusammen. Das offene Symbol bleibt sichtbar.
+    # The open circle remains visible when the two markers coincide after the first H.
     ax.plot(stages, probabilities["0"], "o", markersize=7, markerfacecolor="none",
-            markeredgecolor="black", markeredgewidth=0.85, label="Messwert 0")
-    ax.plot(stages, probabilities["1"], "s", markersize=3.1, color="#0072B2", label="Messwert 1")
-    ax.set_ylabel("Wahrscheinlichkeit (%)")
+            markeredgecolor="black", markeredgewidth=0.85, label="Outcome 0")
+    ax.plot(stages, probabilities["1"], "s", markersize=3.1, color="#0072B2", label="Outcome 1")
+    ax.set_ylabel("Probability (%)")
     ax.set_ylim(-7, 107)
     ax.set_yticks([0, 25, 50, 75, 100])
     ax.set_xlim(-0.2, 2.32)

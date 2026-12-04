@@ -2,29 +2,29 @@
 #include <stdlib.h>
 #include <string.h>
 
-// Also Ziel ist eine Tensorklase sauber zu definieren. 
+// A tensor with row-major storage.
 /*
-In C/C++ gilt "Row Major Layout", also index in (letzte Achse) am schnellsten via Memory --> CPU Cache.
+In a row-major array, adjacent elements along the last axis occupy consecutive memory locations.
 
-STRIDES: Es sei ein Array strides[k], wobei k die Achse ist. Ein Stride gibt an, wie viele Elemente man im flachen Speicher überspringen muss, um den Index in Achse k um 1 zu erhöhen. 
-Es gibt zwei Strides Gleichungen:
-1. Basisfall: strides[n-1] = 1. (letzte Achse, weil i0,..,in-1 indizies.). In der letzten Dimension liegt jedes Element nebeneinander. Deshalb 1.
-2. Rekursive Regel: strides[k] = strides[k+1] * d_k+1 mit k=n-2,n-3, ..,0 -- wobei d_k+1 die Länge der direkt nachfolgenden Achsen sind. 
+Each stride gives the number of elements to advance in memory when the index on axis k increases by one.
+Compute the strides starting from the last axis.
+1. The last axis has stride one because its elements are contiguous.
+2. For k = n-2 down to zero, strides[k] = strides[k+1] * shape[k+1].
 
-Damit man die Elmente von einen Tupel (i,j) in der richtigen POSITION im flachen Speicher braucht man folgende Formel:
+The flat offset for an index tuple is
 offset = \sum^{n-1}_{k=0} ik * strides[k]
 
 
-Beispiel: 2x3 Matrix. 
-- Form: (d0, d1) = (2,3)
-- Rang: n=2
-- Strides: Basis strides[1] = 1
-- Rang n=2;
+Example for a 2-by-3 matrix.
+- Shape: (d0, d1) = (2,3)
+- Rank: n=2
+- The last axis has strides[1] = 1
+- Rank n=2.
 - d0 = 2, d1=3
 - strides[2-1] = strides[1] = 1.
-Also letzte Achse: 
+Last axis:
 strides[1] = 1
-Erste Achse: k=0
+First axis (k=0):
 strides[0] = strides[1] x d1 = 1 x 3 = 3
 
 --> Strides[3,1]
@@ -32,51 +32,51 @@ strides[0] = strides[1] x d1 = 1 x 3 = 3
 */
 // shape[k] 
 
-// Tensor-Struct für dynamischen Rang
+// Tensor with a rank chosen at run time.
 typedef struct {
-    size_t rank;       // Anzahl der Dimensionen
-    size_t *shape;     // Länge jeder Achse
-    size_t *strides;   // Versatz pro Achse (in Elementen)
-    double *data;      // flaches Datenarray
+    size_t rank;       // Number of dimensions
+    size_t *shape;     // Length of each axis
+    size_t *strides;   // Stride along each axis, in elements
+    double *data;      // Flat data array
 } Tensor;
 
-// Konstruktor eines Heap Tensors, brauche heap, da Objekt über den Funktionsaufruf bleiben soll. Heap ist ein manuell verwalter Bereich.
+// Allocate the tensor on the heap so the caller can keep using it after this function returns.
 Tensor* tensor_create(size_t rank, const size_t *shape) {
-    Tensor *T = malloc(sizeof *T); // allokiere object
+    Tensor *T = malloc(sizeof *T); // Allocate the tensor.
     T->rank = rank; // init rank
 
-    // allokiere shape via Copy
+    // Keep a copy of the axis lengths.
     T->shape = malloc(rank * sizeof *T->shape);
     for (size_t i = 0; i < rank; ++i)
         T->shape[i] = shape[i];
 
-    // Strides berechnen (Row-Major)
+    // Compute the row-major strides.
     T->strides = malloc(rank * sizeof *T->strides);
-    T->strides[rank-1] = 1; // letzte zeile
+    T->strides[rank-1] = 1; // Last axis.
     for (int k = rank - 2; k >= 0; --k) {
         T->strides[k] = T->strides[k+1] * T->shape[k+1];
     }
 
-    // Gesamtelementzahl = Produkt aller shape[k], zb mat[2][2], -> 3*3 = 9 Elemente. 
+    // Multiply the axis lengths to find the total number of elements.
     size_t total = 1;
     for (size_t i = 0; i < rank; ++i)
         total *= shape[i];
 
-    // Daten allokieren für totale Elemente. 
+    // Allocate space for every element.
     T->data = malloc(total * sizeof *T->data);
     return T;
 }
 
-// Setzen eines Wertes: idx ist Array der Länge rank
-// Offset formel.
+// Set one value using an index array of length rank.
+// Compute its offset in the flat array.
 void tensor_set(Tensor *T, const size_t *idx, double value) {
   size_t offset = 0;
   for (size_t k = 0; k < T->rank; ++k)
       offset += idx[k] * T->strides[k];
-  T->data[offset] = value; // wert wird an dieser position gespeichert. 
+  T->data[offset] = value; // Store the value at this offset.
 }
 
-// Auslesen eines Wertes
+// Read one value.
 double tensor_get(const Tensor *T, const size_t *idx) {
     size_t offset = 0;
     for (size_t k = 0; k < T->rank; ++k)
@@ -89,14 +89,14 @@ void printTensor(const Tensor *T){
     for (size_t k = 0; k < T->rank; k++){ 
         total *= T->shape[k];
     }
-    // ausgeben als flachen tensor.
+    // Print the elements in storage order.
     printf("T = [");
     for (int i=0; i<total; i++){
         printf("%g, ", T->data[i]);  // %g -> double
     }
     printf("]\n");
 
-    // spezial ausgabe, rank=2;
+    // Print a second view in rows and columns for a matrix.
     if (T->rank==2){
         size_t rows = T->shape[0];
         size_t cols = T->shape[1];
@@ -113,7 +113,7 @@ void printTensor(const Tensor *T){
     }
 }
 
-// Freigabe aller Ressourcen
+// Release the tensor and its storage.
 void tensor_free(Tensor *T) {
     free(T->shape);
     free(T->strides);
@@ -122,29 +122,29 @@ void tensor_free(Tensor *T) {
 }
 
 // ---------------------------------------------------------------
-// Operationen Tensor:
+// Tensor operations
 // ---------------------------------------------------------------
 
-// Vektor-Addition: w = u + v
+// Vector addition: w = u + v
 void vec_add(size_t n, const double *u, const double *v, double *w){
     //for (int i=0; i <n; i++){}
 }
 
-// Skalares Vector-Scaling: w = alpha * u
+// Vector scaling: w = alpha * u
 void vec_scale(size_t n, double alpha, const double *u, double *w);
 
-// Skalarprodukt: returns sum_{i=0..n-1} u[i] * v[i]
+// Dot product: returns sum_{i=0..n-1} u[i] * v[i]
 double vec_dot(size_t n, const double *u, const double *v);
 
-// Matrix-Vektor-Produkt: y = A * x, A ist m×n im Row-Major-Layout
+// Matrix-vector product y = A * x for a row-major m-by-n matrix A.
 void mat_vec_mul(size_t m, size_t n,
                  const double *A, const double *x, double *y);
 
-// Matrix-Matrix-Produkt: C = A * B, A ist m×k, B ist k×n
+// Matrix product C = A * B for m-by-k and k-by-n matrices.
 void mat_mat_mul(size_t m, size_t k, size_t n,
                  const double *A, const double *B, double *C);
 
-// Transposition: B = A^T für A m×n
+// Transpose B = A^T for an m-by-n matrix A.
 void mat_transpose(size_t m, size_t n,
                    const double *A, double *B);
 
@@ -163,14 +163,14 @@ int main(void) {
     memcpy(A->data, init_vals, total * sizeof *A->data);
     
     printTensor(A);
-    // Flache Darstellung
+    // Flat representation
     //size_t total = shape[0] * shape[1];
     //printf("Flat data: ");
     //for (size_t i = 0; i < total; ++i)
     //    printf("%.0f ", A->data[i]);
     //printf("\n");
 //
-    //// Matrizendarstellung
+    //// Matrix representation
     //printf("Matrix A:\n");
     //for (idx[0] = 0; idx[0] < shape[0]; ++idx[0]) {
     //    for (idx[1] = 0; idx[1] < shape[1]; ++idx[1]) {

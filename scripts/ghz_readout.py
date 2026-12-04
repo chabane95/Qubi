@@ -1,4 +1,4 @@
-"""Auswirkung symmetrischer Auslesefehler auf die Entscheidung zwischen +a und −a."""
+"""Effect of symmetric readout errors on discriminating +a from −a."""
 
 import csv
 import math
@@ -22,7 +22,7 @@ def readout(ideal, error):
         measured = f"{index:03b}"
         total = 0.0
         for actual, p in ideal.items():
-            # Jedes abweichende Bit wurde falsch gelesen, jedes übereinstimmende richtig.
+            # Each differing bit was flipped during readout. All matching bits were read correctly.
             flips = sum(a != b for a, b in zip(actual, measured))
             total += p * error**flips * (1 - error)**(3 - flips)
         observed[measured] = total
@@ -45,8 +45,8 @@ def simulate(angles):
             plus = probabilities(ghz + f"\nrz({phi:.17g}) q[0];", "YXX", circuit)
             minus = probabilities(ghz + f"\nrz({-phi:.17g}) q[0];", "YXX", circuit)
             for error in ERRORS:
-                # Gerade Parität stimmt für +a, ungerade für −a. Erst nach der
-                # Mehrheitsentscheidung mitteln wir über die gleich wahrscheinlichen Vorzeichen.
+                # Even parity favors +a and odd parity favors −a. Average over the two
+                # equally likely signs after computing the majority-vote probabilities.
                 p_even_plus, _ = parity_weights(readout(plus, error))
                 _, p_odd_minus = parity_weights(readout(minus, error))
                 success_plus = success_probability(p_even_plus)
@@ -84,29 +84,29 @@ def plot(rows, overview_points, zoom_points, limits):
                         marker=marker, markersize=3.8, markeredgewidth=0.75,
                         markeredgecolor=color, markerfacecolor="none")
             ax.tick_params(direction="in", top=True, right=True, length=3, width=0.65)
-            ax.set_xlabel(r"Phasenbetrag $a$ (°)")
+            ax.set_xlabel(r"Phase magnitude $a$ (°)")
 
-        overview.set(xlim=(-0.13, 6.13), ylim=(47.5, 102), ylabel="Richtige Entscheidung (%)")
+        overview.set(xlim=(-0.13, 6.13), ylim=(47.5, 102), ylabel="Correct sign decisions (%)")
         overview.set_xticks(range(7))
         overview.set_yticks(range(50, 101, 10))
         handles = [Line2D([], [], color=color, linestyle=line, marker=marker,
-                          markersize=3.8, markerfacecolor="none", label=f"{error:.0%}".replace("%", " %"))
+                          markersize=3.8, markerfacecolor="none", label=f"{error:.0%}")
                    for error, color, line, marker in series]
-        overview.legend(handles=handles, loc="lower right", title="Auslesefehler pro Qubit",
+        overview.legend(handles=handles, loc="lower right", title="Readout error per qubit",
                         frameon=False, handlelength=2.3, fontsize=7, title_fontsize=7)
-        overview.set_title("1.000 YXX-Messungen", loc="right", fontsize=8, pad=4)
+        overview.set_title("1,000 YXX shots", loc="right", fontsize=8, pad=4)
 
         ideal, noisy = limits
         zoom.set(xlim=(2.74, 3.41), ylim=(92, 97.4))
         zoom.set_yticks(range(92, 98))
         zoom.set_xticks([2.8, ideal, noisy, 3.35],
-                        ["2,8", f"{ideal:.3f}".replace(".", ","), f"{noisy:.3f}".replace(".", ","), "3,35"])
+                        ["2.8", f"{ideal:.3f}", f"{noisy:.3f}", "3.35"])
         zoom.vlines(limits, 92, 95, color="0.55", linestyle=(0, (3, 3)), linewidth=0.65)
         zoom.annotate("", (noisy, 93), (ideal, 93),
                       arrowprops={"arrowstyle": "<->", "lw": 0.7, "shrinkA": 0, "shrinkB": 0})
-        delta = f"+{noisy - ideal:.3f}°".replace(".", ",")
+        delta = f"+{noisy - ideal:.3f}°"
         zoom.text((ideal + noisy) / 2, 93.09, delta, ha="center", va="bottom", fontsize=7)
-        zoom.set_title("95-%-Grenze", loc="right", fontsize=8, pad=4)
+        zoom.set_title("95% threshold", loc="right", fontsize=8, pad=4)
         for ax, letter in [(overview, "a"), (zoom, "b")]:
             ax.text(0, 1.035, letter, transform=ax.transAxes, ha="left", va="bottom",
                     fontweight="bold", fontsize=8)

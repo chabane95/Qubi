@@ -1,4 +1,4 @@
-"""Gemeinsame Messwahrscheinlichkeiten des Bell-Paars in vier Basispaaren."""
+"""Joint outcome probabilities for a Bell pair in four measurement settings."""
 
 import csv
 import os
@@ -12,7 +12,7 @@ from matplotlib.colors import LinearSegmentedColormap
 
 ROOT = Path(__file__).resolve().parents[1]
 BINARY = ROOT / "build" / ("kettrace.exe" if os.name == "nt" else "kettrace")
-BASES = ("ZZ", "XX", "ZX", "XZ")  # Das linke Zeichen gehört zum linken Ausgabebit q[1].
+BASES = ("ZZ", "XX", "ZX", "XZ")  # The left symbol refers to the left output bit, q[1].
 OUTCOMES = {"Z": ("0", "1"), "X": ("+", "-"), "Y": ("+", "-")}
 
 
@@ -21,14 +21,13 @@ def probabilities(preparation, bases, circuit):
     rotations = []
     for qubit, basis in enumerate(reversed(bases)):
         if basis not in OUTCOMES:
-            raise ValueError(f"Unbekannte Messbasis {basis!r} für q[{qubit}]")
+            raise ValueError(f"Unknown measurement basis {basis!r} for q[{qubit}]")
         if basis == "Y":
-            # Bis auf eine globale Phase ist Rz(−π/2) = S†. Es bildet
-            # die Y-Eigenzustände (|0> ± i|1>)/√2 auf die X-Eigenzustände ab.
+            # Up to a global phase, Rz(−π/2) equals S†. It maps the Y eigenstates
+            # (|0> ± i|1>)/√2 to the corresponding X eigenstates.
             rotations.append(f"rz(-pi/2) q[{qubit}];")
         if basis in ("X", "Y"):
-            # H bildet |+> auf |0> und |-> auf |1> ab. Damit liest der
-            # Z-Basisausgang des Simulators die beiden X-Ergebnisse aus.
+            # H maps |+> to |0> and |-> to |1>, so a Z readout resolves the X outcomes.
             rotations.append(f"h q[{qubit}];")
     circuit.write_text(preparation + "\n" + "\n".join(rotations) + "\n", encoding="ascii")
     trace = subprocess.run([BINARY, "trace", circuit, "--input", "0" * qubits],
@@ -56,15 +55,15 @@ def plot(distributions):
                           edgecolors="0.62", linewidth=0.4)
             for row, values in enumerate(matrix):
                 for col, value in enumerate(values):
-                    ax.text(col + 0.5, row + 0.5, f"{100 * value:.0f} %",
+                    ax.text(col + 0.5, row + 0.5, f"{value:.0%}",
                             ha="center", va="center", color="white" if value > 0.35 else "black")
             ax.set_title(bases, fontsize=9, pad=5)
             ax.set(xlim=(0, 2), ylim=(2, 0), aspect="equal")
             for axis, basis in [(ax.yaxis, bases[0]), (ax.xaxis, bases[1])]:
                 axis.set_ticks([0.5, 1.5], [label.replace("-", "−") for label in OUTCOMES[basis]])
             ax.tick_params(length=0, pad=3)
-        fig.supxlabel(r"Messergebnis an $q_0$", fontsize=8, y=0.06)
-        fig.supylabel(r"Messergebnis an $q_1$", fontsize=8, x=0.018)
+        fig.supxlabel(r"Outcome on $q_0$", fontsize=8, y=0.06)
+        fig.supylabel(r"Outcome on $q_1$", fontsize=8, x=0.018)
         (ROOT / "figures").mkdir(exist_ok=True)
         fig.savefig(ROOT / "figures/bell-bases.png", dpi=600)
         fig.savefig(ROOT / "build/bell-bases.pdf")
