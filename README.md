@@ -2,6 +2,8 @@
 
 Qubi simuliert ideale Quantenschaltungen in C. Für einen gewählten Eingang kann ich nach jedem Gatter die komplexen Amplituden und die daraus berechneten Messwahrscheinlichkeiten ablesen. So lassen sich bis zu 20 Qubits verfolgen. Bei bis zu acht Qubits kann ich außerdem für alle Basiseingänge prüfen, ob zwei Gatterfolgen bis auf eine gemeinsame globale Phase dieselbe Wirkung haben.
 
+Mit Qubi möchte ich kleine Quantenexperimente von der Rechnung auf Papier bis zur simulierten Messung selbst durchführen. Mich interessiert besonders, wie sich ein Fehler in einer Gatterfolge nachweisen lässt, wenn bei der Messung am Ende nur Nullen und Einsen herauskommen. [Projektziel und Implementierungsplan](docs/Projektplan.md)
+
 ## Ein Qubit, zweimal Hadamard
 
 Für die erste Version habe ich ein Qubit als zwei komplexe Zahlen gespeichert. Das Hadamard-Gatter bildet aus diesen Amplituden eine Summe und eine Differenz. Im C-Code steht dafür dieselbe Rechnung wie auf dem Papier.
