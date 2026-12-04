@@ -42,12 +42,21 @@ An beide Schaltungen habe ich dieselbe ideale inverse QFT angehängt. Mit `--unc
 
 Mit dem geänderten Winkel π/8 berechnet Qubi für `001` noch 96,19 %. Die restlichen 3,81 % entfallen auf `101`. Ein einziges Messergebnis `101` würde den Fehler in dieser idealisierten Rechnung verraten. Ein Ergebnis `001` ist mit beiden Schaltungen vereinbar. [Alle acht Ausgänge (CSV)](data/qft-echo.csv) · [Auswertung mit Qubi](scripts/qft_echo.py)
 
+### Nachweis mit 1.000 Messungen
+
+Wie weit muss der Gatterwinkel von seinem Sollwert 45° abweichen, damit in 95 % der Reihen mindestens einmal `101` auftaucht? Für jeden Winkel habe ich mit Qubi die Wahrscheinlichkeit für `101` berechnet und daraus 5.000 Reihen zu je 1.000 unabhängigen Messungen simuliert. Der Eingang ist bei jeder Messung wieder `001`.
+
+![Nachweis eines Winkelfehlers bei 1.000 Messungen. Die Häufigkeit der Reihen mit mindestens einem Treffer 101 steigt mit dem Betrag der Winkelabweichung. Die theoretische Kurve erreicht 95 Prozent bei 6,27 Grad.](figures/qft-detection.png)
+
+Im idealen Modell liegt die **95-%-Nachweisgrenze bei 6,2704° Abweichung vom Sollwinkel**. Am Grenzwinkel beträgt die Chance auf `101` pro Messung nur 0,2991 %. In der Simulation trat `101` in 4.767 der 5.000 Reihen mindestens einmal auf (95,34 %). In den übrigen 233 Reihen blieb der Fehler unentdeckt. [Ergebnisse je Winkel (CSV)](data/qft-detection.csv) · [Simulation](scripts/qft_detection.py)
+
 ## Stand
 
 - [x] Ein Qubit mit zwei Hadamard-Gattern durchgerechnet.
 - [x] Eine relative Phase von π mit einem weiteren Hadamard sichtbar gemacht.
 - [x] Die Zwischenwinkel von 0 bis π durchgerechnet und mit $P(1)=\sin^2(\theta/2)$ verglichen.
 - [x] Den QFT-Winkelfehler mit der idealen Rücktransformation am Ausgang `101` sichtbar gemacht.
-- [ ] Untersuchen, wie klein der Winkelfehler bei 1.000 simulierten Messwiederholungen noch sein darf, damit er in 95 % der Versuche auffällt.
+- [x] Die 95-%-Nachweisgrenze für 1.000 Messungen berechnet und mit simulierten Messreihen verglichen.
+- [ ] Vergleichen, wie sich die Nachweisgrenze bei 100, 1.000 und 10.000 Messungen verschiebt.
 
 [Begleitender Projektartikel](https://doktorchabane.org/blog/qubi-quantenschaltungen/) · [Theorie und Praxis (PDF)](docs/Theorie-und-Praxis.pdf) · [LaTeX-Quelle](docs/Theorie-und-Praxis.tex)

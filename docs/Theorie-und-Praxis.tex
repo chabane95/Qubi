@@ -24,7 +24,7 @@
   Überarbeitete Fassung vom 4.~Dezember 2026}
 \end{center}
 \begin{abstract}
-Qubi berechnet in C17, wie sich die komplexen Amplituden eines reinen Zustands von Gatter zu Gatter ändern und mit welcher Wahrscheinlichkeit ein Bitstring gemessen würde. Eine Phasendrehung zwischen zwei Hadamard-Gattern ergibt für ein Qubit die Interferenzkurve $P(1)=\sin^2(\theta/2)$. Für bis zu acht Qubits vergleicht das Programm zwei unitäre Schaltungen auf der gesamten Rechenbasis. Bei einer Drei-Qubit-Fouriertransformation verschiebt die Änderung eines Winkels von $\pi/4$ auf $\pi/8$ für die Eingabe $\ket{001}$ vier Ausgangsphasen um $-22{,}5^\circ$. Alle acht Wahrscheinlichkeiten bleiben bei $1/8$. Nach der idealen Rücktransformation erscheint $\ket{101}$ mit einer Wahrscheinlichkeit von $3{,}806\,\%$.
+Qubi simuliert in C17 die Entwicklung reiner Quantenzustände und vergleicht für bis zu acht Qubits zwei unitäre Schaltungen auf der gesamten Rechenbasis. Eine Phasendrehung zwischen zwei Hadamard-Gattern ergibt die Interferenzkurve $P(1)=\sin^2(\theta/2)$. Bei der Drei-Qubit-Fouriertransformation verschiebt ein Winkelfehler von $-22{,}5^\circ$ für die Eingabe $\ket{001}$ vier Ausgangsphasen. Die acht Wahrscheinlichkeiten bleiben bei $1/8$. Nach der idealen Rücktransformation liefert $\ket{101}$ ein Fehlersignal mit $3{,}806\,\%$ Wahrscheinlichkeit. Mit 1000 unabhängigen Messungen lässt sich im rauschfreien Modell bereits ein Winkelfehler von $6{,}27^\circ$ mit $95\,\%$ Wahrscheinlichkeit nachweisen.
 \end{abstract}
 
 \section{Ein Qubit und die Rolle der Phase}
@@ -208,6 +208,35 @@ Für $\delta=0$ kehrt der Zustand mit Wahrscheinlichkeit 1 nach $\ket{001}$ zur�
  \label{fig:echo}
 \end{figure}
 
+\subsection{Nachweis eines Winkelfehlers mit 1000 Messungen}
+Für jede Messung wird $\ket{001}$ neu präpariert. Auf die QFT mit dem Vorwärtswinkel $\theta=\pi/4-|\delta|$ folgt die ideale Rücktransformation. Als Treffer zählt der Ausgang $\ket{101}$. Im rauschfreien Modell hat er nach Gleichung~\eqref{eq:echo-prob} die Einzelwahrscheinlichkeit $p=\sin^2(|\delta|/2)$. Bei $\delta=0$ ist ein Treffer ausgeschlossen.
+
+Die Anzahl $K$ der Treffer in $N$ unabhängigen Messungen ist binomialverteilt, $K\sim\operatorname{Bin}(N,p)$. Eine Reihe zeigt den Winkelfehler an, sobald sie mindestens einen Treffer enthält. Die Wahrscheinlichkeit für null Treffer ist $(1-p)^N$. Damit ergibt sich die Nachweiswahrscheinlichkeit
+\begin{equation}
+ D_N(|\delta|)=P(K\geq1)=1-(1-p)^N
+    =1-\cos^{2N}(|\delta|/2).
+ \label{eq:detection}
+\end{equation}
+Im betrachteten Winkelbereich wächst $D_N$ monoton. Für $N=1000$ ergibt die Bedingung $D_{1000}(\delta_{95})=0{,}95$ den kleinsten Winkelbetrag
+\begin{equation}
+ \delta_{95}=2\arcsin\!\sqrt{1-0{,}05^{1/1000}}
+       \simeq 0{,}10944\ \mathrm{rad} \simeq 6{,}2704^\circ .
+ \label{eq:detection-limit}
+\end{equation}
+An dieser Grenze beträgt $p$ nur $0{,}2991\,\%$. In fünf Prozent der Messreihen bleibt der Fehler unerkannt. Die 95\,\% beschreiben die Trefferchance einer ganzen Reihe bei vorgegebenem Winkel. Ein einzelner Treffer bestimmt weder Betrag noch Vorzeichen des Fehlers.
+
+Für Abbildung~\ref{fig:detection} wurde $|\delta|$ von $0^\circ$ bis $10^\circ$ in Schritten von $0{,}5^\circ$ variiert. Hinzu kommt der Winkel $\delta_{95}$. Qubi berechnete für jeden Winkel $P(101)$ mit \texttt{trace -{}-uncompute}. Mit diesen Einzelwahrscheinlichkeiten wurden in Python jeweils 5000 Reihen aus je 1000 Bernoulli-Messungen gezogen (Zufallsstartwert 20261204). Bei $\delta_{95}$ trat $\ket{101}$ in 4767 der 5000 Reihen auf ($95{,}34\,\%$). Die übrigen 233 Reihen blieben ohne Treffer.
+
+\newpage
+\begin{figure}[ht]
+ \centering
+ \IfFileExists{../build/qft-detection.pdf}
+   {\includegraphics[width=.90\linewidth]{../build/qft-detection.pdf}}
+   {\includegraphics[width=.90\linewidth]{qft-detection.png}}
+ \caption{Nachweiswahrscheinlichkeit in Abhängigkeit vom Betrag des Winkelfehlers. Die Kurve zeigt Gleichung~\eqref{eq:detection}. Die Punkte geben den Anteil der 5000 Reihen mit mindestens einem Treffer bei $\ket{101}$ an. Die vertikalen Balken sind punktweise 95\,\%-Wilson-Intervalle für diesen Anteil~\cite{wilson}.}
+ \label{fig:detection}
+\end{figure}
+
 \begin{thebibliography}{9}\small
 \setlength{\itemsep}{1pt}
 \bibitem{nielsen} M. A. Nielsen und I. L. Chuang. \emph{Quantum Computation and Quantum Information}. 10th Anniversary Edition, Cambridge University Press, 2010. \href{https://doi.org/10.1017/CBO9780511976667}{doi:10.1017/CBO9780511976667}.
@@ -218,5 +247,6 @@ Für $\delta=0$ kehrt der Zustand mit Wahrscheinlichkeit 1 nach $\ket{001}$ zur�
 \bibitem{qasm} A. W. Cross, L. S. Bishop, J. A. Smolin und J. M. Gambetta. \emph{Open Quantum Assembly Language}. 2017. \href{https://arxiv.org/abs/1707.03429}{arXiv:1707.03429}.
 \bibitem{qft} IBM Quantum. \emph{QFTGate}. Definition der Quanten-Fouriertransformation im Qiskit SDK. \href{https://quantum.cloud.ibm.com/docs/en/api/qiskit/qiskit.circuit.library.QFTGate}{IBM Quantum Documentation}.
 \bibitem{coppersmith} D. Coppersmith. \emph{An Approximate Fourier Transform Useful in Quantum Factoring}. IBM Research Report RC~19642 (1994). \href{https://arxiv.org/abs/quant-ph/0201067}{arXiv:quant-ph/0201067} (2002).
+\bibitem{wilson} E. B. Wilson. \emph{Probable Inference, the Law of Succession, and Statistical Inference}. J. Am. Stat. Assoc. \textbf{22}, 209--212 (1927). \href{https://doi.org/10.1080/01621459.1927.10502953}{doi:10.1080/01621459.1927.10502953}.
 \end{thebibliography}
 \end{document}
