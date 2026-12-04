@@ -351,6 +351,31 @@ Für $f=1\,\%$ wurden aus den Paritätswahrscheinlichkeiten von Qubi je 5000 Rei
  \label{fig:ghz-failed-flip}
 \end{figure}
 
+\subsection{Wenn alle angeforderten Flips gemeinsam ausfallen}
+Die Ausfallwahrscheinlichkeit $f$ jedes angeforderten Gatters bleibt gleich. Nun entscheidet ein einziges Zufallsereignis pro Messung, ob alle angeforderten Flips ausgeführt werden oder alle ausbleiben. Bei der nächsten Messung werden Maske und Ausfall neu und unabhängig voneinander gezogen. Die Auswertung erfährt weiterhin nur die angeforderte Maske.
+
+Ohne Ausfall wirkt die Auslesematrix $\bar R^{\otimes 3}$ aus Gleichung~\eqref{eq:ghz-bitflip-channel}. Bei einem gemeinsamen Ausfall erreicht der Zustand den Detektor ohne die Zusatzgatter. Die registrierte Bitfolge $y$ ist dann unabhängig von der Maske $m$. Selbst bei festem $y$ ist $y\oplus m$ über alle acht Bitfolgen gleichverteilt. Schreibt man $U_{yx}=1/8$ für diese Auslesematrix, ergeben sich für das gesamte Register die beiden Kanäle
+\begin{equation}
+ T_{\mathrm{gem}}=(1-f)\bar R^{\otimes 3}+fU,\qquad
+ T_{\mathrm{unabh}}=R_f^{\otimes 3}.
+ \label{eq:ghz-shared-channel}
+\end{equation}
+Beide ergeben für jedes einzelne Bit dieselbe Fehlerwahrscheinlichkeit $\varepsilon_f$ aus Gleichung~\eqref{eq:ghz-failed-flip-channel}. Am Paritätsprodukt der drei Bits unterscheiden sie sich. Eine Messung mit gemeinsamem Ausfall trägt im Mittel null bei. Für den Kontrast $C$ in $\langle S_{\mathrm{aus}}\rangle_\varphi=C\sin\varphi$ folgt daher
+\begin{equation}
+ C_{\mathrm{gem}}=(1-2\bar e)^3(1-f),\qquad
+ C_{\mathrm{unabh}}=(1-2\bar e)^3(1-f)^3.
+ \label{eq:ghz-shared-contrast}
+\end{equation}
+Die Ausfälle verschiedener Messungen sind unabhängig. Für beide Phasenvorzeichen liefert die Binomialsumme $B_{1000}[(1+C\sin a_0)/2]$ die Wahrscheinlichkeit einer richtigen Mehrheit. Bei $f=1\,\%$ ergibt das $93{,}7301\,\%$ beim gemeinsamen und $93{,}3448\,\%$ beim unabhängigen Ausfall, einen Abstand von $0{,}3853$ Prozentpunkten (Abbildung~\ref{fig:ghz-shared-fault}). Bei $f=10\,\%$ wächst der Abstand auf $4{,}7819$ Prozentpunkte. Ohne Ausfälle erreichen beide Modelle $93{,}9189\,\%$, bei vollständigem Ausfall jeweils $50\,\%$.
+
+\newpage
+\begin{figure}[ht]
+ \centering
+ \includegraphics[width=.94\linewidth]{figures/ghz-shared-flip-fault.pdf}
+ \caption{Erfolgswahrscheinlichkeit für die GHZ-Phase bei $N=1000$ und $|\varphi|=a_0$. \textbf{a}~Vergleich über den gesamten Bereich von $f$. \textbf{b}~Ausschnitt bis $5\,\%$. Die Linien folgen aus Gleichung~\eqref{eq:ghz-shared-contrast} und der Binomialsumme. Für die Kreise (unabhängige Ausfälle) und Rauten (gemeinsamer Ausfall) berechnet die \href{https://github.com/chabane95/Qubi/blob/main/scripts/ghz_shared_flip_fault.py}{Auswertung} die Mehrheitswahrscheinlichkeit für jedes Vorzeichen aus den maskierten Schaltungen von Qubi. Gezeigt ist der Mittelwert der beiden übereinstimmenden Ergebnisse.}
+ \label{fig:ghz-shared-fault}
+\end{figure}
+
 \subsection{Gatter direkt auf den Amplituden}
 Für ein Ein-Qubit-Gatter $G=(g_{uv})$ auf Qubit $k$ setzen wir $m=2^k$. Zum Basisindex $j$ mit Zielbit null gehört der Partner $j+m$ mit Zielbit eins. Alle anderen Bits stimmen überein. Für jedes solche Paar gilt wie bei Jones et al.~\cite[Gl.~(1)]{quest}
 \begin{equation}

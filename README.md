@@ -106,6 +106,16 @@ A flip is requested on half the shots for each qubit. At a 1% failure rate, the 
 
 As a check at 1% failure, I sampled 5,000 runs per sign from Qubi's single-shot parity probabilities. The vote recovered the positive phase in **4,677** runs (93.54%) and the negative phase in **4,670** (93.40%). Both signs have the same underlying probability. [All 13 failure rates and sample counts](data/ghz-bitflip-failures.csv) · [Calculation](scripts/ghz_bitflip_failures.py)
 
+### When several flips fail together
+
+At a 10% failure probability per requested X gate, the 1,000-shot vote identifies either GHZ phase sign in **87.0378%** of runs with independent failures and **91.8197%** with a shared fault. I used the same phases ($\pm a_0$, with $a_0\approx2.9803^\circ$), detector errors (0.5% for $0\to1$, 1.5% for $1\to0$), and fair coin toss for a tied vote.
+
+In the shared model, one fault can occur on each shot, independently of the three-bit mask and of earlier shots. If it occurs, every requested X gate is skipped. Otherwise they all work. The software always undoes the requested mask. At the 10% setting, a single corrected bit is wrong 5.9% of the time in **both** models. The difference shows up in the product of the three measured signs.
+
+![Recovery of the GHZ phase sign under independent and shared flip failures. Both curves start at 93.9189% and end at 50%. The shared-fault curve lies higher between those endpoints.](figures/ghz-shared-flip-fault.png)
+
+On a shot with a shared fault, the detector sees none of the requested flips. Undoing the random mask then makes all eight corrected bit strings equally likely. The other shots retain their full noisy-readout signal. At failure probability $f$, the fraction of the original parity signal that survives is therefore $1-f$. With independent failures, each of the three factors loses contrast, giving $(1-f)^3$. The points use Qubi's eight masked circuits for each sign and the binomial probability of a correct majority. At $f=1\%$, this is **93.7301%** with a shared fault and **93.3448%** with independent failures. [All 13 failure rates](data/ghz-shared-flip-fault.csv) · [Calculation](scripts/ghz_shared_flip_fault.py)
+
 ## The three-qubit Fourier circuit
 
 I compared the quantum Fourier transform (QFT) with a decomposition of the same circuit. They agree up to a global phase. Changing one controlled phase angle in the original from π/4 to π/8 gives the following result for input `001`. [QFT](examples/qft3.qasm) · [Decomposition](examples/qft3-decomposed.qasm) · [Circuit with the angle error](examples/qft3-phase-error.qasm)
@@ -155,6 +165,7 @@ The lines give the calculation. Each point summarizes 5,000 simulated runs. At a
 - [x] Compare the two phase signs when a 0 and a 1 have different readout error rates.
 - [x] Test whether random bit flips before readout, reversed in software, remove the preference for one phase sign.
 - [x] Measure how often the phase sign is recovered when a requested bit flip sometimes fails.
-- [ ] Compare independent flip failures with a single fault that skips every requested flip in the same shot.
+- [x] Compare independent flip failures with a single fault that skips every requested flip in the same shot.
+- [ ] Prepare `000` and test whether errors on a pair of recorded bits distinguish the two fault models.
 
 [Project article](https://doktorchabane.org/blog/qubi-quantenschaltungen/) · [Theory and practice (PDF, in German)](docs/Theorie-und-Praxis.pdf) · [LaTeX source](docs/Theorie-und-Praxis.tex)
