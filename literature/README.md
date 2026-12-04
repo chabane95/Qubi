@@ -6,6 +6,8 @@
 
 **Michael A. Nielsen und Isaac L. Chuang, *Quantum Computation and Quantum Information* (Jubiläumsausgabe, 2010).** Kapitel 4 erklärt, wie eine unitäre Operation in Ein-Qubit- und kontrollierte Gatter zerlegt wird. Für die Drei-Qubit-Rechnung in Qubi lohnt sich besonders § 5.1 zur Quanten-Fouriertransformation. Kapitel 8 behandelt Quantenkanäle und wird für die geplante Simulation von Dephasierung wichtig. [Cambridge University Press](https://doi.org/10.1017/CBO9780511976667)
 
+**Daniel M. Greenberger, Michael A. Horne und Anton Zeilinger, *Going Beyond Bell’s Theorem* (1989).** Die Autoren untersuchen, welche Vorhersagen sich bei verschränkten Mehrteilchenzuständen mit Sicherheit treffen lassen. Im Drei-Qubit-Beispiel von Qubi lässt sich eine solche Vorhersage direkt nachrechnen. Zwei X-Messergebnisse legen das dritte fest. [Originalbeitrag, elektronische Fassung von 2007](https://arxiv.org/abs/0712.0921) · [GHZ-Zustand in Qubi](../README.md#der-ghz-zustand)
+
 ## Interferenz und Fouriertransformation
 
 **Norman F. Ramsey, *A Molecular Beam Resonance Method with Separated Oscillating Fields* (1950).** Zwei räumlich getrennte Wechselwirkungszonen machen die dazwischen angesammelte Phase über eine Übergangswahrscheinlichkeit zugänglich. Die Folge `H → Rz(θ) → H` in Qubi zeigt dieses Interferenzprinzip an einem idealen Qubit. [Physical Review](https://doi.org/10.1103/PhysRev.78.695) · [Winkelreihe in Qubi](../README.md#zwischenwinkel)

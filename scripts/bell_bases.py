@@ -16,18 +16,19 @@ BASES = ("ZZ", "XX", "ZX", "XZ")  # Das linke Zeichen gehört zum linken Ausgabe
 OUTCOMES = {"Z": ("0", "1"), "X": ("+", "-")}
 
 
-def probabilities(bell, bases, circuit):
+def probabilities(preparation, bases, circuit):
+    qubits = len(bases)
     rotations = []
-    for qubit, basis in zip((1, 0), bases):
+    for qubit, basis in enumerate(reversed(bases)):
         if basis == "X":
             # H bildet |+> auf |0> und |-> auf |1> ab. Damit liest der
             # Z-Basisausgang des Simulators die beiden X-Ergebnisse aus.
             rotations.append(f"h q[{qubit}];")
-    circuit.write_text(bell + "\n" + "\n".join(rotations) + "\n", encoding="ascii")
-    trace = subprocess.run([BINARY, "trace", circuit, "--input", "00"],
+    circuit.write_text(preparation + "\n" + "\n".join(rotations) + "\n", encoding="ascii")
+    trace = subprocess.run([BINARY, "trace", circuit, "--input", "0" * qubits],
                            check=True, capture_output=True, text=True)
     final = {}
-    for line in trace.stdout.splitlines()[-4:]:
+    for line in trace.stdout.splitlines()[-(2**qubits):]:
         ket, _, _, probability = line.split()
         final[ket[1:-1]] = float(probability.split("=")[1])
     return final

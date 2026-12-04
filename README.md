@@ -34,6 +34,14 @@ Ein Hadamard auf `q[0]` und ein CNOT von `q[0]` nach `q[1]` erzeugen aus `00` da
 
 Für jede der vier Basiswahlen präpariere ich dasselbe Bell-Paar neu. Die Zeile gibt das Ergebnis von `q[1]` an, die Spalte das von `q[0]`. Für die X-Messung setze ich direkt vor das Auslesen ein Hadamard auf das jeweilige Qubit. Wähle ich X nur auf einer Seite, sind alle vier Paare gleich wahrscheinlich. Aus dem Ergebnis eines Qubits lässt sich dann das andere nicht mehr vorhersagen. [Bell-Schaltung](examples/bell.qasm) · [Berechnete Wahrscheinlichkeiten (CSV)](data/bell-bases.csv) · [Auswertung](scripts/bell_bases.py)
 
+## Der GHZ-Zustand
+
+Für drei Qubits erweitere ich die Bell-Schaltung um ein zweites CNOT. Die Kontrolle bleibt `q[0]`, das neue Ziel ist `q[2]`. Aus `000` entsteht so der Zustand $(\lvert 000\rangle+\lvert 111\rangle)/\sqrt{2}$. Bei einer Messung aller drei Qubits in Z berechnet Qubi für `000` und `111` jeweils 50 %.
+
+![Gemeinsame Wahrscheinlichkeiten des GHZ-Zustands. In Z treten nur 000 und 111 auf. In X haben die vier Tripel mit einer geraden Anzahl von Minuszeichen je 25 Prozent Wahrscheinlichkeit.](figures/ghz-bases.png)
+
+In der X-Basis treten vier Tripel auf, jedes mit 25 %. Betrachte ich nur zwei Qubits, sind alle vier Vorzeichenpaare gleich wahrscheinlich. Kenne ich beide Vorzeichen, steht das dritte fest. Sind die beiden gleich, ist das dritte `+`. Sind sie verschieden, ist es `−`. Das Produkt aller drei Vorzeichen ist also bei jeder Messung $+1$. [GHZ-Schaltung](examples/ghz.qasm) · [Berechnete Wahrscheinlichkeiten (CSV)](data/ghz-bases.csv) · [Auswertung](scripts/ghz_bases.py)
+
 ## Drei Qubits
 
 Für die Quanten-Fouriertransformation (QFT) habe ich die ursprüngliche Gatterfolge mit einer Zerlegung verglichen. Beide stimmen bis auf eine globale Phase überein. Ändere ich im Original einen kontrollierten Phasenwinkel von π/4 auf π/8, ergibt sich für den Eingang `001` folgendes Bild. [QFT](examples/qft3.qasm) · [Zerlegung](examples/qft3-decomposed.qasm) · [Geänderter Winkel](examples/qft3-phase-error.qasm)
@@ -75,6 +83,7 @@ Die Linien zeigen die Rechnung, die Punkte jeweils 5.000 simulierte Reihen. Bei 
 - [x] Die 95-%-Nachweisgrenze für 1.000 Messungen berechnet und mit simulierten Messreihen verglichen.
 - [x] Die Nachweisgrenzen bei 100, 1.000 und 10.000 Messungen verglichen.
 - [x] Die Korrelationen eines Bell-Paars in der X- und in der Z-Basis berechnet.
-- [ ] Drei Qubits im GHZ-Zustand präparieren und prüfen, welche Kombinationen von X-Messergebnissen auftreten.
+- [x] Für den GHZ-Zustand berechnet, wie zwei X-Messergebnisse das dritte festlegen.
+- [ ] Die relative Phase zwischen `000` und `111` verändern und das Produkt der drei X-Messergebnisse auswerten.
 
 [Begleitender Projektartikel](https://doktorchabane.org/blog/qubi-quantenschaltungen/) · [Theorie und Praxis (PDF)](docs/Theorie-und-Praxis.pdf) · [LaTeX-Quelle](docs/Theorie-und-Praxis.tex)

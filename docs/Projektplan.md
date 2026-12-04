@@ -22,7 +22,7 @@ Aus den von Qubi berechneten Wahrscheinlichkeiten habe ich einzelne Messungen ge
 
 ## Weitere Schaltungen
 
-Beim Bell-Paar kann ich aus dem Ergebnis eines Qubits das des anderen vorhersagen. Das gelingt, wenn ich beide in Z oder beide in X messe. Als Nächstes möchte ich drei Qubits im GHZ-Zustand präparieren. Wenn ich alle drei in X messe und zwei Ergebnisse kenne, lässt sich dann das dritte vorhersagen? [Messungen am Bell-Paar](../README.md#das-bell-paar)
+Beim Bell-Paar kann ich aus dem Ergebnis eines Qubits das des anderen vorhersagen. Das gelingt, wenn ich beide in Z oder beide in X messe. Beim GHZ-Zustand mit drei Qubits brauche ich in X zwei Ergebnisse, um das dritte zu bestimmen. Für die simulierte Überlagerung ist das Produkt aller drei Vorzeichen immer positiv. Als Nächstes möchte ich zwischen den Anteilen $\lvert 000\rangle$ und $\lvert 111\rangle$ eine Phase einstellen. Wie ändert sich dann der Mittelwert des Vorzeichenprodukts? [Bell-Paar](../README.md#das-bell-paar) · [GHZ-Zustand](../README.md#der-ghz-zustand)
 
 Als Beispiele für Algorithmen interessieren mich die Grover-Suche unter vier Einträgen und die Phasenschätzung mit zwei Auslesequbits. [Grovers Originalarbeit](https://arxiv.org/abs/quant-ph/9605043)
 
