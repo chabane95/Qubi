@@ -10,6 +10,8 @@
 
 ## Interferenz und Fouriertransformation
 
+**Deny R. Hamel et al., *Direct generation of three-photon polarization entanglement* (2014).** Abbildung 2 zeigt eine optische Messung der Dreierkorrelation. Die Autoren variieren die relative Phase eines GHZ-Zustands und messen alle drei Photonen in der diagonalen Polarisationsbasis. Das entspricht der X-Basis in Qubi. [Nature Photonics](https://doi.org/10.1038/nphoton.2014.218) · [Phasenreihe in Qubi](../README.md#eine-phase-zwischen-000-und-111)
+
 **Norman F. Ramsey, *A Molecular Beam Resonance Method with Separated Oscillating Fields* (1950).** Zwei räumlich getrennte Wechselwirkungszonen machen die dazwischen angesammelte Phase über eine Übergangswahrscheinlichkeit zugänglich. Die Folge `H → Rz(θ) → H` in Qubi zeigt dieses Interferenzprinzip an einem idealen Qubit. [Physical Review](https://doi.org/10.1103/PhysRev.78.695) · [Winkelreihe in Qubi](../README.md#zwischenwinkel)
 
 **Don Coppersmith, *An approximate Fourier transform useful in quantum factoring* (IBM-Bericht RC 19642, 1994).** Coppersmith entwickelt die Fourier-Schaltung und untersucht, was geschieht, wenn kleine Phasendrehungen entfallen. Im Qubi-Beispiel bleibt das Gatter in der Schaltung, sein Winkel ändert sich von π/4 auf π/8. Das ergibt einen einzelnen, genau bekannten Fehler. [Autorenfassung auf arXiv, 2002](https://arxiv.org/abs/quant-ph/0201067) · [Drei-Qubit-Beispiel](../README.md#drei-qubits)

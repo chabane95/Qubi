@@ -24,7 +24,7 @@
   Überarbeitete Fassung vom 4.~Dezember 2026}
 \end{center}
 \begin{abstract}
-Qubi simuliert in C17 reine Quantenzustände und vergleicht unitäre Schaltungen mit bis zu acht Qubits. Eine Phasendrehung zwischen zwei Hadamard-Gattern ergibt die Interferenzkurve $P(1)=\sin^2(\theta/2)$. Beim Bell-Paar stimmen beide $X$-Ergebnisse stets überein. Beim GHZ-Zustand sind je zwei $X$-Ergebnisse unabhängig, ihr Produkt bestimmt das dritte. Bei der Drei-Qubit-Fouriertransformation bleiben für die Eingabe $\ket{001}$ trotz eines Winkelfehlers von $-22{,}5^\circ$ alle acht Wahrscheinlichkeiten bei $1/8$. Nach der idealen Rücktransformation erscheint $\ket{101}$ mit $3{,}806\,\%$ Wahrscheinlichkeit. Im rauschfreien Modell sinkt die 95\,\%-Nachweisgrenze von $19{,}78^\circ$ bei 100 auf $1{,}98^\circ$ bei 10\,000 Messungen.
+Qubi simuliert in C17 reine Quantenzustände und vergleicht unitäre Schaltungen mit bis zu acht Qubits. Eine Phasendrehung zwischen zwei Hadamard-Gattern ergibt die Interferenzkurve $P(1)=\sin^2(\theta/2)$. Beim Bell-Paar stimmen beide $X$-Ergebnisse stets überein. Beim GHZ-Zustand bestimmt die relative Phase $\varphi$ die Dreierkorrelation $\langle X\otimes X\otimes X\rangle=\cos\varphi$. Bei der Drei-Qubit-Fouriertransformation bleiben für die Eingabe $\ket{001}$ trotz eines Winkelfehlers von $-22{,}5^\circ$ alle acht Wahrscheinlichkeiten bei $1/8$. Nach der idealen Rücktransformation erscheint $\ket{101}$ mit $3{,}806\,\%$ Wahrscheinlichkeit. Im rauschfreien Modell sinkt die 95\,\%-Nachweisgrenze von $19{,}78^\circ$ bei 100 auf $1{,}98^\circ$ bei 10\,000 Messungen.
 \end{abstract}
 
 \section{Ein Qubit und die Rolle der Phase}
@@ -141,6 +141,39 @@ Wählt man zwei der drei $X$-Ergebnisse aus, tritt jede ihrer vier Vorzeichenkom
    {\includegraphics[width=.90\linewidth]{ghz-bases.png}}
  \caption{Gemeinsame Born-Wahrscheinlichkeiten für $\ket{\mathrm{GHZ}^+}$ aus der C-Simulation. Die Zeilen geben das Ergebnis von $q[2]$ an, die Spalten das Ergebnispaar von $q[1]$ und $q[0]$. Links wird in der $Z$-Basis ausgewertet, rechts nach einem Hadamard auf jedem Qubit in der $X$-Basis.}
  \label{fig:ghz-bases}
+\end{figure}
+
+\subsection{Die relative Phase im GHZ-Zustand}
+Nach der Präparation in Gleichung~\eqref{eq:ghz} erhält $q[0]$ eine zusätzliche Rotation $R_z(\varphi)$. Sie multipliziert den Anteil $\ket{000}$ mit $\mathrm e^{-\ii\varphi/2}$ und den Anteil $\ket{111}$ mit $\mathrm e^{\ii\varphi/2}$~\cite[Abschn.~4.2]{nielsen}. Klammert man die gemeinsame Phase aus, ergibt sich
+\begin{equation}
+ R_z^{(0)}(\varphi)\ket{\mathrm{GHZ}^+}
+ =\mathrm e^{-\ii\varphi/2}
+ \underbrace{\frac{\ket{000}+\mathrm e^{\ii\varphi}\ket{111}}{\sqrt2}}_{\displaystyle\ket{\psi(\varphi)}} .
+ \label{eq:ghz-phase}
+\end{equation}
+Der ausgeklammerte Faktor entfällt in jeder Messwahrscheinlichkeit. In der $Z$-Basis bleiben $000$ und $111$ gleich wahrscheinlich. Für die $X$-Auslese folgt auf die Rotation ein Hadamard auf jedem Qubit. Mit dem Produkt $S=s_2s_1s_0$ der drei $X$-Eigenwerte ergibt die Projektion wie in Gleichung~\eqref{eq:ghz-x}
+\begin{equation}
+ {}_X\!\langle s_2s_1s_0\vert\psi(\varphi)\rangle
+ =\frac{1+S\mathrm e^{\ii\varphi}}4,\qquad
+ P_\varphi(s_2,s_1,s_0)=\frac{1+S\cos\varphi}{8}.
+ \label{eq:ghz-phase-outcomes}
+\end{equation}
+Genau vier Tripel haben eine gerade Anzahl negativer Ergebnisse ($S=+1$), die anderen vier eine ungerade ($S=-1$). Summiert man die Wahrscheinlichkeiten innerhalb jeder Gruppe, folgt
+\begin{align}
+ P_\varphi(S=\pm1)&=\frac{1\pm\cos\varphi}{2},\notag\\
+ \langle X\otimes X\otimes X\rangle_\varphi
+ &=P_\varphi(S=+1)-P_\varphi(S=-1)=\cos\varphi .
+ \label{eq:ghz-phase-correlation}
+\end{align}
+Bei $\varphi=\pi/2$ hat jedes der acht Tripel die Wahrscheinlichkeit $1/8$. Beide Paritäten sind gleich wahrscheinlich und die Dreierkorrelation verschwindet (Abbildung~\ref{fig:ghz-phase}). Bei $\varphi=\pi$ trägt $\ket{111}$ ein relatives Minuszeichen. Jetzt treten genau die vier Tripel mit $S=-1$ auf, jedes mit Wahrscheinlichkeit $1/4$. Bei $2\pi$ kehrt die ursprüngliche Verteilung zurück. Hamel et al.~\cite[Abb.~2]{hamel} maßen diese Phasenabhängigkeit an drei Photonen, deren Polarisation sie jeweils in der Diagonalbasis auslasen.
+
+\begin{figure}[ht]
+ \centering
+ \IfFileExists{../build/ghz-phase.pdf}
+   {\includegraphics[width=.88\linewidth]{../build/ghz-phase.pdf}}
+   {\includegraphics[width=.88\linewidth]{ghz-phase.png}}
+ \caption{Dreierkorrelation nach einer $R_z(\varphi)$-Rotation auf $q[0]$. Für jeden der 25 Winkel $\varphi=k\pi/12$ mit $k=0,\ldots,24$ wurde die Differenz der Paritätswahrscheinlichkeiten aus allen acht Ausgängen des C-Simulators berechnet (Kreise). Die größte Abweichung von $\cos\varphi$ (Linie) beträgt bei Verwendung der gerundeten Programmausgabe $1{,}8\cdot10^{-9}$.}
+ \label{fig:ghz-phase}
 \end{figure}
 
 \subsection{Gatter direkt auf den Amplituden}
@@ -336,12 +369,13 @@ Pro Winkel und Reihengröße wurden 5000 Reihen mit den Einzelwahrscheinlichkeit
  \label{fig:shot-comparison}
 \end{figure}
 
-\begin{thebibliography}{10}\small
+\begin{thebibliography}{11}\small
 \setlength{\itemsep}{1pt}
 \bibitem{nielsen} M. A. Nielsen und I. L. Chuang. \emph{Quantum Computation and Quantum Information}. 10th Anniversary Edition, Cambridge University Press, 2010. \href{https://doi.org/10.1017/CBO9780511976667}{doi:10.1017/CBO9780511976667}.
 \bibitem{yanofsky} N. S. Yanofsky und M. A. Mannucci. \emph{Quantum Computing for Computer Scientists}. Cambridge University Press, 2008. \href{https://doi.org/10.1017/CBO9780511813887}{doi:10.1017/CBO9780511813887}.
 \bibitem{ramsey} N. F. Ramsey. \emph{A Molecular Beam Resonance Method with Separated Oscillating Fields}. Phys. Rev. \textbf{78}, 695--699 (1950). \href{https://doi.org/10.1103/PhysRev.78.695}{doi:10.1103/PhysRev.78.695}.
 \bibitem{ghz} D. M. Greenberger, M. A. Horne und A. Zeilinger. \emph{Going Beyond Bell's Theorem}. In M. Kafatos (Hg.), \emph{Bell's Theorem, Quantum Theory and Conceptions of the Universe}. Kluwer, Dordrecht, 1989, S.~69--72. \href{https://doi.org/10.1007/978-94-017-0849-4_10}{doi:10.1007/978-94-017-0849-4\_10}.
+\bibitem{hamel} D. R. Hamel et al. \emph{Direct generation of three-photon polarization entanglement}. Nat. Photonics \textbf{8}, 801--807 (2014). \href{https://doi.org/10.1038/nphoton.2014.218}{doi:10.1038/nphoton.2014.218}.
 \bibitem{quest} T. Jones, A. Brown, I. Bush und S. Benjamin. \emph{QuEST and High Performance Simulation of Quantum Computers}. Sci. Rep. \textbf{9}, 10736 (2019). \href{https://doi.org/10.1038/s41598-019-47174-9}{doi:10.1038/s41598-019-47174-9}.
 \bibitem{qcec} L. Burgholzer und R. Wille. \emph{Advanced Equivalence Checking for Quantum Circuits}. IEEE Trans. Comput.-Aided Design Integr. Circuits Syst. \textbf{40}, 1810--1824 (2021). \href{https://doi.org/10.1109/TCAD.2020.3032630}{doi:10.1109/TCAD.2020.3032630}.
 \bibitem{qasm} A. W. Cross, L. S. Bishop, J. A. Smolin und J. M. Gambetta. \emph{Open Quantum Assembly Language}. 2017. \href{https://arxiv.org/abs/1707.03429}{arXiv:1707.03429}.

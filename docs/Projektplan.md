@@ -22,7 +22,9 @@ Aus den von Qubi berechneten Wahrscheinlichkeiten habe ich einzelne Messungen ge
 
 ## Weitere Schaltungen
 
-Beim Bell-Paar kann ich aus dem Ergebnis eines Qubits das des anderen vorhersagen. Das gelingt, wenn ich beide in Z oder beide in X messe. Beim GHZ-Zustand mit drei Qubits brauche ich in X zwei Ergebnisse, um das dritte zu bestimmen. Für die simulierte Überlagerung ist das Produkt aller drei Vorzeichen immer positiv. Als Nächstes möchte ich zwischen den Anteilen $\lvert 000\rangle$ und $\lvert 111\rangle$ eine Phase einstellen. Wie ändert sich dann der Mittelwert des Vorzeichenprodukts? [Bell-Paar](../README.md#das-bell-paar) · [GHZ-Zustand](../README.md#der-ghz-zustand)
+Beim Bell-Paar kann ich aus dem Ergebnis eines Qubits das des anderen vorhersagen. Das gelingt, wenn ich beide in Z oder beide in X messe. Beim GHZ-Zustand ohne relative Phase brauche ich in X zwei Ergebnisse, um das dritte zu bestimmen. [Bell-Paar](../README.md#das-bell-paar) · [GHZ-Zustand](../README.md#der-ghz-zustand)
+
+Mit einer relativen Phase $\varphi$ zwischen $\lvert 000\rangle$ und $\lvert 111\rangle$ folgt der Mittelwert des Produkts der drei X-Ergebnisse der Kurve $\cos\varphi$. Damit liefern $+\pi/3$ und $-\pi/3$ denselben Wert. Kann ich diese beiden Phasen unterscheiden, wenn ich ein Qubit in Y und die anderen beiden weiter in X messe? [Die Phasenreihe](../README.md#eine-phase-zwischen-000-und-111)
 
 Als Beispiele für Algorithmen interessieren mich die Grover-Suche unter vier Einträgen und die Phasenschätzung mit zwei Auslesequbits. [Grovers Originalarbeit](https://arxiv.org/abs/quant-ph/9605043)
 
