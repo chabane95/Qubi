@@ -294,6 +294,35 @@ Bei $e_{01}=0{,}5\,\%$ und $e_{10}=1{,}5\,\%$ liefert die Rechnung für $+a_0$ e
  \label{fig:ghz-readout-asymmetry}
 \end{figure}
 
+\subsection{Zufällige Bitflips vor der Auslese}
+Wir wiederholen die $YXX$-Messung bei $\varphi=\pm a_0$ und ziehen vor jeder Auslese drei unabhängige, faire Zufallsbits $m=(m_2,m_1,m_0)$. Nach der Drehung in die Messbasis erhält Qubit $j$ ein ideales $X$-Gatter, falls $m_j=1$. Meldet der Detektor die Bitfolge $y$, so geht $y\oplus m$ in die Paritätsrechnung ein. Bei der Maske $101$ wird beispielsweise das gemeldete Ergebnis $110$ als $011$ gewertet. Smith et al.~\cite{smith} bezeichnen dieses Verfahren als \emph{bit-flip averaging}.
+
+Für ein einzelnes Qubit sei $R_{yx}=P(y\mid x)$ die Wahrscheinlichkeit, beim Eingang $x$ den Ausgang $y$ zu lesen. Für $m_j=0$ wirkt $R$, für $m_j=1$ vertauscht $X$ die beiden Eingänge und bei der Auswertung die beiden Ausgänge. Die mittlere Auslesematrix lautet damit
+\begin{equation}
+ R=\begin{pmatrix}1-e_{01}&e_{10}\\e_{01}&1-e_{10}\end{pmatrix},
+ \qquad
+ \bar R=\tfrac12(R+XRX)=
+ \begin{pmatrix}1-\bar e&\bar e\\ \bar e&1-\bar e\end{pmatrix},
+ \qquad \bar e=\tfrac12(e_{01}+e_{10}).
+ \label{eq:ghz-bitflip-channel}
+\end{equation}
+Da sowohl die Maskenbits als auch die Auslesefehler der drei Qubits unabhängig sind, wirkt auf die gesamte Verteilung $\bar R^{\otimes 3}$. Für beide Fehlerrichtungen gilt nun derselbe Wert $\bar e=0{,}01$. Der Zusatz $\delta^3$ aus Gleichung~\eqref{eq:ghz-asym-parity} entfällt. Der Kontrast beträgt weiterhin $(1-2\bar e)^3=0{,}941192$. Für 1000 Messungen folgt
+\begin{equation}
+ D_+(a_0)=D_-(a_0)=
+ B_{1000}\!\left(\frac{1+(1-2\bar e)^3\sin a_0}{2}\right)
+ \simeq 93{,}91893\,\%.
+ \label{eq:ghz-bitflip-vote}
+\end{equation}
+Bei $e_{01}=0{,}5\,\%$ und $e_{10}=1{,}5\,\%$ sinkt der Vorsprung der positiven Phase von $0{,}000763$ Prozentpunkten auf null (Abbildung~\ref{fig:ghz-bitflip-averaging}). Die Rechnung mittelt die Verteilung einer Einzelmessung über alle acht Masken, bevor sie die Binomialsumme auswertet. Das entspricht einer neuen Zufallsmaske bei jeder Messung. Beide Phasen haben damit exakt dieselbe Erfolgswahrscheinlichkeit. Die beobachteten Trefferquoten schwanken bei endlich vielen Versuchsreihen.
+
+\newpage
+\begin{figure}[ht]
+ \centering
+ \includegraphics[width=.90\linewidth]{figures/ghz-bitflip-averaging.pdf}
+ \caption{Differenz der Erfolgswahrscheinlichkeiten $D_+-D_-$ bei 1000 Messungen. Die Kurven folgen aus den Gleichungen~\eqref{eq:ghz-asym-vote} und~\eqref{eq:ghz-bitflip-vote}. Die Kreise geben die Ergebnisse von Qubi ohne Bitflips an. Für die Quadrate wendet die \href{https://github.com/chabane95/Qubi/blob/main/scripts/ghz_bitflip_averaging.py}{Auswertung} für jedes Phasenvorzeichen den Auslesekanal auf alle acht maskierten Schaltungen an und kehrt die Bitflips in den gemeldeten Ausgängen um.}
+ \label{fig:ghz-bitflip-averaging}
+\end{figure}
+
 \subsection{Gatter direkt auf den Amplituden}
 Für ein Ein-Qubit-Gatter $G=(g_{uv})$ auf Qubit $k$ setzen wir $m=2^k$. Zum Basisindex $j$ mit Zielbit null gehört der Partner $j+m$ mit Zielbit eins. Alle anderen Bits stimmen überein. Für jedes solche Paar gilt wie bei Jones et al.~\cite[Gl.~(1)]{quest}
 \begin{equation}
@@ -479,7 +508,7 @@ Pro Winkel und Reihengröße wurden 5000 Reihen mit den Einzelwahrscheinlichkeit
  \label{fig:shot-comparison}
 \end{figure}
 
-\begin{thebibliography}{12}\small
+\begin{thebibliography}{13}\small
 \setlength{\itemsep}{1pt}
 \bibitem{nielsen} M. A. Nielsen und I. L. Chuang. \emph{Quantum Computation and Quantum Information}. 10th Anniversary Edition, Cambridge University Press, 2010. \href{https://doi.org/10.1017/CBO9780511976667}{doi:10.1017/CBO9780511976667}.
 \bibitem{yanofsky} N. S. Yanofsky und M. A. Mannucci. \emph{Quantum Computing for Computer Scientists}. Cambridge University Press, 2008. \href{https://doi.org/10.1017/CBO9780511813887}{doi:10.1017/CBO9780511813887}.
@@ -487,6 +516,7 @@ Pro Winkel und Reihengröße wurden 5000 Reihen mit den Einzelwahrscheinlichkeit
 \bibitem{ghz} D. M. Greenberger, M. A. Horne und A. Zeilinger. \emph{Going Beyond Bell's Theorem}. In M. Kafatos (Hg.), \emph{Bell's Theorem, Quantum Theory and Conceptions of the Universe}. Kluwer, Dordrecht, 1989, S.~69--72. \href{https://doi.org/10.1007/978-94-017-0849-4_10}{doi:10.1007/978-94-017-0849-4\_10}.
 \bibitem{hamel} D. R. Hamel et al. \emph{Direct generation of three-photon polarization entanglement}. Nat. Photonics \textbf{8}, 801--807 (2014). \href{https://doi.org/10.1038/nphoton.2014.218}{doi:10.1038/nphoton.2014.218}.
 \bibitem{bravyi} S. Bravyi, S. Sheldon, A. Kandala, D. C. McKay und J. M. Gambetta. \emph{Mitigating measurement errors in multiqubit experiments}. Phys. Rev. A \textbf{103}, 042605 (2021). \href{https://doi.org/10.1103/PhysRevA.103.042605}{doi:10.1103/PhysRevA.103.042605}.
+\bibitem{smith} A. W. R. Smith, K. E. Khosla, C. N. Self und M. S. Kim. \emph{Qubit readout error mitigation with bit-flip averaging}. Sci. Adv. \textbf{7}, eabi8009 (2021). \href{https://doi.org/10.1126/sciadv.abi8009}{doi:10.1126/sciadv.abi8009}.
 \bibitem{quest} T. Jones, A. Brown, I. Bush und S. Benjamin. \emph{QuEST and High Performance Simulation of Quantum Computers}. Sci. Rep. \textbf{9}, 10736 (2019). \href{https://doi.org/10.1038/s41598-019-47174-9}{doi:10.1038/s41598-019-47174-9}.
 \bibitem{qcec} L. Burgholzer und R. Wille. \emph{Advanced Equivalence Checking for Quantum Circuits}. IEEE Trans. Comput.-Aided Design Integr. Circuits Syst. \textbf{40}, 1810--1824 (2021). \href{https://doi.org/10.1109/TCAD.2020.3032630}{doi:10.1109/TCAD.2020.3032630}.
 \bibitem{qasm} A. W. Cross, L. S. Bishop, J. A. Smolin und J. M. Gambetta. \emph{Open Quantum Assembly Language}. 2017. \href{https://arxiv.org/abs/1707.03429}{arXiv:1707.03429}.

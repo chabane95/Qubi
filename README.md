@@ -88,6 +88,14 @@ I kept the average readout error at 1% per qubit and varied how often a true 0 i
 
 The curves give the analytical prediction. The circles and triangles use the eight YXX outcome probabilities from Qubi. When a 1 is more often mistaken for a 0, even parity is slightly more likely and the vote favors the positive phase. The gap in the first row is only **0.00076 percentage points**. In the ideal YXX outcomes each bit is unbiased and every pair is uncorrelated. The offset in their mean product is therefore the **cube** of the difference between the two error rates. [All 17 rate pairs](data/ghz-readout-asymmetry.csv) · [Calculation](scripts/ghz_readout_asymmetry.py)
 
+### Removing the phase-sign bias with random bit flips
+
+At $a_0\approx2.98030333^\circ$ and 1,000 shots, random bit flips give **93.9189% correct decisions for either phase sign**. With readout errors of 0.5% for $0\to1$ and 1.5% for $1\to0$, the positive phase previously had a 0.00076-percentage-point advantage. After averaging, the gap is zero for all 17 rate pairs. The common success probability matches the symmetric 1% readout result.
+
+![Difference between the probabilities of identifying the positive and negative phases correctly. The gap changes sign as the two error rates are exchanged. With random flips it stays at zero.](figures/ghz-bitflip-averaging.png)
+
+After the YXX basis rotations, I flip each qubit independently with probability one half. I undo those same flips on the recorded bits before counting parity. For example, with the flip mask `101`, a recorded `111` becomes `010`. Each logical bit then encounters both directions of the readout error equally often on average. To calculate the result for a fresh random mask on every shot, I average the eight outcome distributions *before* computing the probability of a correct majority. Individual runs still fluctuate. [Data](data/ghz-bitflip-averaging.csv) · [Calculation](scripts/ghz_bitflip_averaging.py) · [Smith et al.](https://doi.org/10.1126/sciadv.abi8009)
+
 ## The three-qubit Fourier circuit
 
 I compared the quantum Fourier transform (QFT) with a decomposition of the same circuit. They agree up to a global phase. Changing one controlled phase angle in the original from π/4 to π/8 gives the following result for input `001`. [QFT](examples/qft3.qasm) · [Decomposition](examples/qft3-decomposed.qasm) · [Circuit with the angle error](examples/qft3-phase-error.qasm)
@@ -135,6 +143,7 @@ The lines give the calculation. Each point summarizes 5,000 simulated runs. At a
 - [x] Compare ideal readout with 1% readout error per qubit.
 - [x] Find the minimum shot count needed to recover the ideal phase threshold with 1% readout error.
 - [x] Compare the two phase signs when a 0 and a 1 have different readout error rates.
-- [ ] Test whether random bit flips before readout, reversed in software, remove the preference for one phase sign.
+- [x] Test whether random bit flips before readout, reversed in software, remove the preference for one phase sign.
+- [ ] Measure how often the phase sign is recovered when a requested bit flip sometimes fails.
 
 [Project article](https://doktorchabane.org/blog/qubi-quantenschaltungen/) · [Theory and practice (PDF, in German)](docs/Theorie-und-Praxis.pdf) · [LaTeX source](docs/Theorie-und-Praxis.tex)

@@ -16,8 +16,10 @@ BASES = ("ZZ", "XX", "ZX", "XZ")  # The left symbol refers to the left output bi
 OUTCOMES = {"Z": ("0", "1"), "X": ("+", "-"), "Y": ("+", "-")}
 
 
-def probabilities(preparation, bases, circuit):
+def probabilities(preparation, bases, circuit, flip_mask=0):
     qubits = len(bases)
+    if not isinstance(flip_mask, int) or not 0 <= flip_mask < 2**qubits:
+        raise ValueError("The readout flip mask must fit the measured register.")
     rotations = []
     for qubit, basis in enumerate(reversed(bases)):
         if basis not in OUTCOMES:
@@ -29,6 +31,10 @@ def probabilities(preparation, bases, circuit):
         if basis in ("X", "Y"):
             # H maps |+> to |0> and |-> to |1>, so a Z readout resolves the X outcomes.
             rotations.append(f"h q[{qubit}];")
+    # Mask bit j flips q[j] after the basis rotation and immediately before Z readout.
+    for qubit in range(qubits):
+        if flip_mask & (1 << qubit):
+            rotations.append(f"x q[{qubit}];")
     circuit.write_text(preparation + "\n" + "\n".join(rotations) + "\n", encoding="ascii")
     trace = subprocess.run([BINARY, "trace", circuit, "--input", "0" * qubits],
                            check=True, capture_output=True, text=True)
