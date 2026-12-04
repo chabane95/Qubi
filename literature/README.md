@@ -18,6 +18,8 @@
 
 ## Numerische Simulation und Schaltungsvergleich
 
+**Sergey Bravyi et al., *Mitigating measurement errors in multiqubit experiments* (2021).** Bei unabhängigen Auslesefehlern schreiben die Autoren die Übergangsmatrix des Registers als Tensorprodukt der Einzelqubit-Matrizen. Für Qubis GHZ-Beispiel genügt die symmetrische Variante, bei der beide Bitwerte mit 1 % Wahrscheinlichkeit vertauscht werden. [Physical Review A](https://doi.org/10.1103/PhysRevA.103.042605) · [Auslesefehler in Qubi](../README.md#ein-prozent-auslesefehler-pro-qubit)
+
 **Tyson Jones, Anna Brown, Ian Bush und Simon C. Benjamin, *QuEST and High Performance Simulation of Quantum Computers* (2019).** Gleichung (1) zeigt, welche beiden Amplituden ein Ein-Qubit-Gatter gemeinsam aktualisiert. Genau diese Indexrechnung findet sich in Qubis C-Schleife. Die Arbeit untersucht außerdem, wie Speicherbedarf und Datenaustausch die Simulation größerer Register begrenzen. [Scientific Reports](https://doi.org/10.1038/s41598-019-47174-9) · [Gatter im C-Code](../src/qubit.c)
 
 **Lukas Burgholzer und Robert Wille, *Advanced Equivalence Checking for Quantum Circuits* (2021).** Qubi kann für kleine Register alle Basiseingänge durchrechnen. Die Autoren untersuchen, wie sich die Umkehrbarkeit der Gatter ausnutzen lässt, um auch größere Schaltungen zu vergleichen. Bei ungleichen Schaltungen kann schon ein geschickt gewählter Eingang den Unterschied zeigen. [IEEE TCAD](https://doi.org/10.1109/TCAD.2020.3032630) · [Offene Autorenfassung](https://arxiv.org/abs/2004.08420)

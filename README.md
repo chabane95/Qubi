@@ -58,6 +58,14 @@ Für $+\pi/3$ und $-\pi/3$ ergibt die Messung aller drei Qubits in X denselben M
 
 Wie nahe an null lassen sich die beiden Phasen noch unterscheiden? Ich nehme zwei gleich wahrscheinliche Möglichkeiten $+a$ und $-a$ an und präpariere den Zustand für jede der 1.000 Messungen neu. Die Mehrheit der Vorzeichenprodukte entscheidet, bei Gleichstand ein fairer Münzwurf. Im idealen Modell liegt die **95-%-Grenze bei einem Phasenbetrag von 2,9803°**. Bei 2° ist die Entscheidung in 86,51 % der Reihen richtig, bei 3° in 95,11 %. Die Prozentwerte sind aus der Binomialverteilung berechnet. [Daten](data/ghz-sign.csv) · [Schaltung und Auswertung](scripts/ghz_sign.py) · [Binomialrechnung](scripts/ghz_sign_stats.py)
 
+### Ein Prozent Auslesefehler pro Qubit
+
+Bei einem Phasenbetrag von 3° liefern 1.000 ideale YXX-Messungen in 95,11 % der Reihen das richtige Vorzeichen. Wird jedes Qubit unabhängig mit 1 % Wahrscheinlichkeit falsch abgelesen, sinkt der Anteil auf 94,04 %. Für 95 % richtige Entscheidungen steigt der nötige Phasenbetrag **von 2,9803° auf 3,1667°**, also um **0,1864° (6,25 %)**.
+
+![Erfolgswahrscheinlichkeit der Vorzeichenentscheidung bei 1.000 Messungen. Die Kurve für 1 Prozent Auslesefehler pro Qubit erreicht die 95-Prozent-Linie bei 3,1667 Grad, die ideale Kurve bei 2,9803 Grad.](figures/ghz-readout.png)
+
+In der Rechnung kann jedes ausgelesene Bit von 0 auf 1 oder von 1 auf 0 kippen. Ein einzelner Fehler kehrt das Vorzeichenprodukt um, zwei Fehler heben sich auf, drei kehren es wieder um. Damit kehrt die Auslese das Produkt in 2,9404 % der Einzelmessungen um. Der Mittelwert des abgelesenen Produkts beträgt $0{,}941192\,\sin\varphi$. [Berechnete Werte (CSV)](data/ghz-readout.csv) · [Auswertung](scripts/ghz_readout.py)
+
 ## Drei Qubits
 
 Für die Quanten-Fouriertransformation (QFT) habe ich die ursprüngliche Gatterfolge mit einer Zerlegung verglichen. Beide stimmen bis auf eine globale Phase überein. Ändere ich im Original einen kontrollierten Phasenwinkel von π/4 auf π/8, ergibt sich für den Eingang `001` folgendes Bild. [QFT](examples/qft3.qasm) · [Zerlegung](examples/qft3-decomposed.qasm) · [Geänderter Winkel](examples/qft3-phase-error.qasm)
@@ -102,6 +110,7 @@ Die Linien zeigen die Rechnung, die Punkte jeweils 5.000 simulierte Reihen. Bei 
 - [x] Für den GHZ-Zustand berechnet, wie zwei X-Messergebnisse das dritte festlegen.
 - [x] Den Mittelwert des Produkts der drei X-Messergebnisse für 25 relative Phasen berechnet.
 - [x] Das Vorzeichen der GHZ-Phase mit YXX ausgelesen und die 95-%-Grenze für 1.000 Messungen berechnet.
-- [ ] Die Vorzeichengrenze erneut bestimmen, wenn jedes Qubit unabhängig mit 1 % Wahrscheinlichkeit falsch ausgelesen wird.
+- [x] Die 95-%-Grenze für ideale Auslese und für 1 % Auslesefehler pro Qubit verglichen.
+- [ ] Berechnen, wie viele Messungen bei 1 % Auslesefehler nötig sind, um die ideale Phasengrenze wieder zu erreichen.
 
 [Begleitender Projektartikel](https://doktorchabane.org/blog/qubi-quantenschaltungen/) · [Theorie und Praxis (PDF)](docs/Theorie-und-Praxis.pdf) · [LaTeX-Quelle](docs/Theorie-und-Praxis.tex)

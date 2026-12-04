@@ -24,7 +24,9 @@ Aus den von Qubi berechneten Wahrscheinlichkeiten habe ich einzelne Messungen ge
 
 Beim Bell-Paar kann ich aus dem Ergebnis eines Qubits das des anderen vorhersagen. Das gelingt, wenn ich beide in Z oder beide in X messe. Beim GHZ-Zustand ohne relative Phase brauche ich in X zwei Ergebnisse, um das dritte zu bestimmen. [Bell-Paar](../README.md#das-bell-paar) · [GHZ-Zustand](../README.md#der-ghz-zustand)
 
-Mit einer relativen Phase $\varphi$ zwischen $\lvert 000\rangle$ und $\lvert 111\rangle$ folgt der Mittelwert des Produkts der drei X-Ergebnisse der Kurve $\cos\varphi$. Messe ich eines der Qubits in Y, ergibt sich $\sin\varphi$. So kann ich auch das Vorzeichen der Phase bestimmen. Bei 1.000 idealen Messungen gelingt das für die beiden Phasen $\pm 2{,}98^\circ$ in rund 95 % der Reihen. Wie weit verschiebt sich die Grenze, wenn jedes Qubit unabhängig mit 1 % Wahrscheinlichkeit falsch ausgelesen wird? [Die Phasenreihe](../README.md#eine-phase-zwischen-000-und-111) · [Das Vorzeichen der GHZ-Phase](../README.md#das-vorzeichen-der-ghz-phase)
+Mit einer relativen Phase $\varphi$ zwischen $\lvert 000\rangle$ und $\lvert 111\rangle$ folgt der Mittelwert des Produkts der drei X-Ergebnisse der Kurve $\cos\varphi$. Messe ich eines der Qubits in Y, ergibt sich $\sin\varphi$. So kann ich auch das Vorzeichen der Phase bestimmen. [Die Phasenreihe](../README.md#eine-phase-zwischen-000-und-111) · [Das Vorzeichen der GHZ-Phase](../README.md#das-vorzeichen-der-ghz-phase)
+
+Bei 1.000 idealen Messungen liegt die 95-%-Grenze für den Phasenbetrag bei 2,9803°. Mit 1 % unabhängigem Auslesefehler pro Qubit verschiebt sie sich auf 3,1667°. Als Nächstes möchte ich den Winkel bei 2,9803° festhalten. Wie viele zusätzliche Messungen braucht es, um trotz der Auslesefehler wieder in 95 % der Fälle richtig zu entscheiden? [Vergleich der Auslesemodelle](../README.md#ein-prozent-auslesefehler-pro-qubit)
 
 Als Beispiele für Algorithmen interessieren mich die Grover-Suche unter vier Einträgen und die Phasenschätzung mit zwei Auslesequbits. [Grovers Originalarbeit](https://arxiv.org/abs/quant-ph/9605043)
 
