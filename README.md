@@ -30,4 +30,4 @@ Alle acht Ausgänge bleiben gleich wahrscheinlich. Bei den vier Bitfolgen, die a
 - [x] **Ein Qubit selbst durchrechnen.** Der C-Code berechnet die Amplituden nach jedem Gatter. Zwei Hadamard-Gatter führen den Anfangszustand `0` wieder in `0` über.
 - [ ] **Eine relative Phase messbar machen.** Als Nächstes will ich für den Eingang `0` die Folgen `H → H` und `H → Z → H` nebeneinander darstellen. Vor dem letzten Hadamard erwarte ich in beiden Fällen 50/50, danach einmal sicher `0` und einmal sicher `1`.
 
-[Theorie und Praxis (PDF)](docs/Theorie-und-Praxis.pdf) · [LaTeX-Quelle](docs/Theorie-und-Praxis.tex)
+[Begleitender Projektartikel](https://doktorchabane.org/blog/qubi-quantenschaltungen/) · [Theorie und Praxis (PDF)](docs/Theorie-und-Praxis.pdf) · [LaTeX-Quelle](docs/Theorie-und-Praxis.tex)
