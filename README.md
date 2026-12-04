@@ -1,27 +1,33 @@
 # Qubi
 
-Für die erste Version wollte ich ein einzelnes Qubit in C selbst durchrechnen. Ich speichere dafür zwei komplexe Amplituden und wende die Gatter direkt auf diese beiden Werte an.
+Qubi simuliert ideale Quantenschaltungen in C. Für einen gewählten Eingang kann ich nach jedem Gatter die komplexen Amplituden und die daraus berechneten Messwahrscheinlichkeiten ablesen. So lassen sich bis zu 20 Qubits verfolgen. Bei bis zu acht Qubits kann ich außerdem für alle Basiseingänge prüfen, ob zwei Gatterfolgen bis auf eine gemeinsame globale Phase dieselbe Wirkung haben.
 
-| Qubit startet bei 0 | Wahrscheinlichkeit für 0 | Wahrscheinlichkeit für 1 |
-|---|---:|---:|
-| Vor dem ersten Gatter | 100 % | 0 % |
-| Nach einem Hadamard-Gatter | 50 % | 50 % |
-| Nach dem zweiten Hadamard-Gatter | 100 % | 0 % |
+## Ein Qubit, zweimal Hadamard
 
-Beim zweiten Hadamard heben sich die beiden Beiträge zur Amplitude von `|1⟩` auf.
+Für die erste Version habe ich ein Qubit als zwei komplexe Zahlen gespeichert. Das Hadamard-Gatter bildet aus diesen Amplituden eine Summe und eine Differenz. Im C-Code steht dafür dieselbe Rechnung wie auf dem Papier.
 
-Mit drei Qubits habe ich zwei Schaltungen für dieselbe Quanten-Fouriertransformation (QFT) verglichen. Das Original und meine Zerlegung stimmen bis auf eine globale Phase überein. Für die Abbildung habe ich im Original einen Winkel von π/4 auf π/8 geändert und beide Varianten mit der Eingabe `001` durchgerechnet. [Die drei Schaltungen](examples/)
+$$
+(\alpha,\beta)\longmapsto
+\left(\frac{\alpha+\beta}{\sqrt{2}},\frac{\alpha-\beta}{\sqrt{2}}\right).
+$$
 
-![QFT für die Eingabe 001. Oben liegen die Ausgangswahrscheinlichkeiten beider Schaltungen bei jeweils einem Achtel. Unten beträgt die Phasendifferenz für ungerade Indizes minus 22,5 Grad und für gerade Indizes null.](figures/qft-phase.png)
+![Wahrscheinlichkeiten für 0 und 1. Am Anfang liegt der Zustand bei 0, nach dem ersten Hadamard sind beide Ausgänge gleich wahrscheinlich, nach dem zweiten liegt er wieder bei 0.](figures/hadamard.png)
 
-Alle acht Ausgänge haben in beiden Rechnungen dieselbe Messwahrscheinlichkeit von 12,5 %. Bei den vier Bitstrings, die auf `1` enden, verschiebt sich die Phase um −22,5°. Als Bezug für die Phase dient jeweils die Amplitude von `000`. [Auswertung in Python](scripts/qft_phase.py)
+Nach dem ersten Hadamard sind beide Amplituden gleich groß und haben dasselbe Vorzeichen. Beim zweiten Hadamard ist ihre Differenz null. So verschwindet die Wahrscheinlichkeit für `1`. [Rechnung in C](src/qubit.c) · [Abbildung aus der Programmausgabe](scripts/hadamard.py)
 
-## Wochenplan
+Eine Drehung $R_z(\theta)$ zwischen den beiden Hadamard-Gattern macht den Einfluss der Phase messbar. Dann gilt $P(1)=\sin^2(\theta/2)$. Auch Verschränkung lässt sich mit Qubi untersuchen. Ein Hadamard und ein CNOT erzeugen aus `00` den Bell-Zustand $(|00\rangle+|11\rangle)/\sqrt{2}$. Bei einer Messung sind `00` und `11` die einzigen möglichen Ergebnisse, beide mit 50 % Wahrscheinlichkeit.
 
-- [x] **KW 48 (23.–29. November)** Ein Qubit in C durchgerechnet und die beiden QFT-Schaltungen verglichen.
-- [x] **KW 49 (30. November–6. Dezember)** Die Ergebnisse der ersten Version dokumentiert und den Phasenfehler bei der QFT gezeichnet.
-- [ ] **KW 50 (7.–13. Dezember)** Zwei Schaltungen mit und ohne Z-Gatter vergleichen. Nach einem weiteren Hadamard zeigen, wie das Vorzeichen das Messergebnis verändert.
-- [ ] **KW 51 (14.–20. Dezember)** Für den Bell-Zustand die vier Amplituden nach Hadamard und nach CNOT nebeneinanderschreiben.
-- [ ] **KW 52 (21.–27. Dezember)** Den Winkel in der QFT schrittweise verändern und für `001` den Abstand zur ursprünglichen Ausgabe auftragen.
+## Drei Qubits, gleiche Wahrscheinlichkeiten und verschiedene Phasen
+
+Für die Quanten-Fouriertransformation (QFT) habe ich zwei Gatterfolgen verglichen. Das Original und meine Zerlegung stimmen bis auf eine globale Phase überein. In einer dritten Variante habe ich einen kontrollierten Phasenwinkel von π/4 auf π/8 geändert. Die Abbildung zeigt, was sich dadurch für den Eingang `001` ändert. [Die drei Schaltungen](examples/)
+
+![Oben liegen die Wahrscheinlichkeiten beider QFT-Varianten für alle acht Ausgänge bei 12,5 %. Unten ist die Phasendifferenz für Bitfolgen mit Endziffer 1 gleich −π/8, sonst null.](figures/qft-phase.png)
+
+Alle acht Ausgänge bleiben gleich wahrscheinlich. Bei den vier Bitfolgen, die auf `1` enden, verschiebt sich jedoch die Phase um −22,5°. Als Bezug für die Phase dient in beiden Schaltungen die Amplitude von `000`. [Auswertung in Python](scripts/qft_phase.py)
+
+## Ziele
+
+- [x] **Ein Qubit selbst durchrechnen.** Der C-Code berechnet die Amplituden nach jedem Gatter. Zwei Hadamard-Gatter führen den Anfangszustand `0` wieder in `0` über.
+- [ ] **Eine relative Phase messbar machen.** Als Nächstes will ich für den Eingang `0` die Folgen `H → H` und `H → Z → H` nebeneinander darstellen. Vor dem letzten Hadamard erwarte ich in beiden Fällen 50/50, danach einmal sicher `0` und einmal sicher `1`.
 
 [Theorie und Praxis (PDF)](docs/Theorie-und-Praxis.pdf) · [LaTeX-Quelle](docs/Theorie-und-Praxis.tex)
