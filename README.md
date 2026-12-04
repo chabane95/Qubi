@@ -1,6 +1,8 @@
 # Qubi
 
-Qubi ist mein Simulator für ideale Quantenschaltungen, geschrieben in C. Nach jedem Gatter kann ich die Amplituden und Messwahrscheinlichkeiten der einzelnen Basiszustände ablesen. Für einen gewählten Eingang rechnet Qubi mit bis zu 20 Qubits. Bei bis zu acht Qubits kann ich außerdem prüfen, ob zwei Gatterfolgen bis auf eine gemeinsame globale Phase dieselbe Wirkung haben. [Projektplan](docs/Projektplan.md)
+Qubi ist ein Zustandsvektorsimulator für Quantenschaltungen, geschrieben in C. Ich untersuche damit, wie sich ein Fehler in einem Gatter bis zur Messung auswirkt. Bei meiner Fourier-Schaltung ändern sich zum Beispiel vier der acht Phasen, obwohl alle Ausgänge gleich wahrscheinlich bleiben. Mein Ziel ist, für solche Fälle eine Messung zu finden, die den Fehler verrät, und ihre Nachweisgrenze zu berechnen.
+
+Für ideale Schaltungen mit bis zu 20 Qubits gibt Qubi nach jedem Gatter die komplexen Amplituden und ihre Messwahrscheinlichkeiten aus. Bei bis zu acht Qubits kann ich zwei Gatterfolgen für alle Basiseingänge vergleichen. Dabei berücksichtigt Qubi die gemeinsame globale Phase. [Projektplan](docs/Projektplan.md) · [Literatur zu den Rechnungen](literature/README.md)
 
 ## Ein Qubit, zweimal Hadamard
 

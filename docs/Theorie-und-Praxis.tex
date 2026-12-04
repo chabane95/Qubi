@@ -24,17 +24,17 @@
   Überarbeitete Fassung vom 4.~Dezember 2026}
 \end{center}
 \begin{abstract}
-Qubi simuliert unitäre Quantenschaltungen mit einem komplexen Zustandsvektor in C17. Bei einem Qubit erzeugt eine Phasendrehung zwischen zwei Hadamard-Gattern die Interferenzkurve $P(1)=\sin^2(\theta/2)$. Für bis zu acht Qubits vergleicht das Programm zwei Schaltungen auf der gesamten Rechenbasis. Bei einer Drei-Qubit-Fouriertransformation verschiebt die Änderung eines Phasenwinkels von $\pi/4$ auf $\pi/8$ für die Eingabe $\ket{001}$ vier der acht Ausgangsamplituden um $-22{,}5^\circ$. Alle acht Wahrscheinlichkeiten bleiben bei $1/8$. Der Abstand der beiden Zustände beträgt nach Ausgleich ihrer globalen Phase rund $0{,}196$.
+Qubi berechnet in C17, wie sich die komplexen Amplituden eines reinen Zustands von Gatter zu Gatter ändern und mit welcher Wahrscheinlichkeit ein Bitstring gemessen würde. Eine Phasendrehung zwischen zwei Hadamard-Gattern ergibt für ein Qubit die Interferenzkurve $P(1)=\sin^2(\theta/2)$. Für bis zu acht Qubits vergleicht das Programm zwei unitäre Schaltungen auf der gesamten Rechenbasis. Bei einer Drei-Qubit-Fouriertransformation verschiebt die Änderung eines Winkels von $\pi/4$ auf $\pi/8$ für die Eingabe $\ket{001}$ vier Ausgangsphasen um $-22{,}5^\circ$. Alle acht Wahrscheinlichkeiten bleiben bei $1/8$. Nach Ausgleich der globalen Phase beträgt der Abstand der Zustände rund $0{,}196$.
 \end{abstract}
 
 \section{Ein Qubit und die Rolle der Phase}
-Ein reiner Qubitzustand ist durch zwei komplexe Amplituden bestimmt. In der Rechenbasis schreiben wir
+Die Gatter $G_1,\ldots,G_m$ einer Schaltung wirken der Reihe nach auf den Anfangszustand $\ket{\psi_0}$. Nach Gatter $j$ gilt $\ket{\psi_j}=G_j\ket{\psi_{j-1}}$. Für einen Bitstring $x$ ist die Messwahrscheinlichkeit in der Rechenbasis $P(x)=|\langle x\vert\psi_m\rangle|^2$~\cite[Abschn.~2.2]{nielsen}. Bei einem Qubit hat der normierte Zustand die Form
 \begin{equation}
  \ket{\psi}=\alpha\ket{0}+\beta\ket{1},
  \qquad |\alpha|^2+|\beta|^2=1 .
  \label{eq:born}
 \end{equation}
-Für eine Messung in dieser Basis gibt die Born-Regel die Wahrscheinlichkeiten $P(0)=|\alpha|^2$ und $P(1)=|\beta|^2$ an~\cite{yanofsky}. Im C-Code besteht jede Amplitude aus zwei \texttt{double}-Werten. Für $\alpha=a+\ii b$ berechnet \texttt{probability()} den Ausdruck $a^2+b^2$.
+Die Born-Regel ergibt hier $P(0)=|\alpha|^2$ und $P(1)=|\beta|^2$~\cite[Kap.~4]{yanofsky}. Im C-Code besteht jede Amplitude aus zwei \texttt{double}-Werten. Für $\alpha=a+\ii b$ berechnet \texttt{probability()} den Ausdruck $a^2+b^2$.
 
 Für den Interferenzversuch starten beide Schaltungen in $\ket0$. Sie verwenden die Gatter
 \begin{equation}
@@ -50,7 +50,7 @@ Das erste $H$ erzeugt $\ket+=(\ket0+\ket1)/\sqrt2$. In der zweiten Schaltung än
 Die beiden Schaltungen liegen im Ordner \texttt{examples/}. Der C-Simulator liefert für \href{https://github.com/chabane95/Qubi/blob/main/examples/hh.qasm}{\texttt{hh.qasm}} am Ende $(P(0),P(1))=(1,0)$ und für \href{https://github.com/chabane95/Qubi/blob/main/examples/hzh.qasm}{\texttt{hzh.qasm}} das Paar $(0,1)$. Die \emph{relative} Phase bestimmt, bei welchem Ausgang die beiden Beiträge einander aufheben. Eine gemeinsame Phase $\mathrm e^{\ii\phi}$ aller Amplituden fällt beim Bilden des Betragsquadrats weg, auch nach einem weiteren unitären Gatter.
 
 \subsection{Interferenz bei variablem Phasenwinkel}
-Eine Rotation $R_z(\theta)=\operatorname{diag}(\mathrm e^{-\ii\theta/2},\mathrm e^{\ii\theta/2})$ zwischen den beiden Hadamard-Gattern erzeugt eine relative Phase $\theta$. Direkt vor dem zweiten $H$ haben beide Amplituden weiterhin den Betrag $1/\sqrt2$. Das letzte Gatter bildet ihre Summe und ihre Differenz. Mit $t=\theta/2$ ergibt sich
+Eine Rotation $R_z(\theta)=\operatorname{diag}(\mathrm e^{-\ii\theta/2},\mathrm e^{\ii\theta/2})$ zwischen den Hadamard-Gattern erzeugt eine relative Phase $\theta$~\cite[Abschn.~4.2]{nielsen}. Vor dem zweiten $H$ haben beide Amplituden den Betrag $1/\sqrt2$. Das letzte Gatter bildet ihre Summe und Differenz. Mit $t=\theta/2$ ergibt sich
 \begin{align}
  H R_z(\theta)H\ket0
  &=\tfrac12\big[(\mathrm e^{-\ii t}+\mathrm e^{\ii t})\ket0
@@ -63,12 +63,12 @@ Die Born-Regel liefert $P(0)=\cos^2(\theta/2)$ und $P(1)=\sin^2(\theta/2)$, also
 \begin{figure}[ht]
  \centering
  \IfFileExists{../build/phase-sweep.pdf}
-   {\includegraphics[width=.86\linewidth]{../build/phase-sweep.pdf}}
-   {\includegraphics[width=.86\linewidth]{phase-sweep.png}}
+   {\includegraphics[width=.80\linewidth]{../build/phase-sweep.pdf}}
+   {\includegraphics[width=.80\linewidth]{phase-sweep.png}}
  \caption{Wahrscheinlichkeit für den Ausgang $\ket1$ nach der Schaltung $H R_z(\theta)H$ bei Eingabe $\ket0$. Die Punkte stammen aus den vom C-Simulator berechneten Zustandsvektoren für $\theta=k\pi/12$, $k=0,\ldots,12$. Die Kurve zeigt $\sin^2(\theta/2)$ aus Gleichung~\eqref{eq:phase-sweep}.}
  \label{fig:phase-sweep}
 \end{figure}
-Bei $\theta=\pi/3,\,\pi/2$ und $2\pi/3$ ergibt die Simulation für $P(1)$ die Werte $0{,}25$, $0{,}50$ und $0{,}75$ (Abbildung~\ref{fig:phase-sweep}). Über alle 13 Winkel beträgt die größte absolute Abweichung der gerundeten Programmausgabe von $\sin^2(\theta/2)$ rund $4{,}49\cdot10^{-10}$.
+Bei $\theta=\pi/3,\,\pi/2$ und $2\pi/3$ ergibt die Simulation für $P(1)$ die Werte $0{,}25$, $0{,}50$ und $0{,}75$ (Abbildung~\ref{fig:phase-sweep}). Über alle 13 Winkel beträgt die größte absolute Abweichung der gerundeten Programmausgabe von $\sin^2(\theta/2)$ rund $4{,}49\cdot10^{-10}$. Ein physikalisches Beispiel für dieses Interferenzprinzip ist Ramseys Molekularstrahlmethode. Dort präpariert ein erstes oszillierendes Feld eine Überlagerung, und ein zweites räumlich getrenntes Feld macht die dazwischen angesammelte relative Phase in der Übergangswahrscheinlichkeit sichtbar~\cite{ramsey}.
 
 \section{Vom Tensorprodukt zur Schleife in C}
 Für $n$ Qubits umfasst der Vektor $N=2^n$ Amplituden. Der Index im Array entspricht dem Binärwert des Basiszustands. Qubit $q[0]$ trägt das Gewicht $2^0$ und steht bei der Ausgabe ganz rechts. Für zwei Qubits hat der Vektor folglich die Reihenfolge $\ket{00},\ket{01},\ket{10},\ket{11}$. Ein Hadamard auf $q[0]$ ist in dieser Konvention $\id\otimes H$.
@@ -84,7 +84,7 @@ Wir beginnen mit $\ket{00}$. Auf das Hadamard auf $q[0]$ folgt ein kontrollierte
 Warum ist der Endzustand verschränkt? Für einen Produktzustand hätte die Koeffizientenmatrix die Form $C_{ab}=u_a v_b$ und damit Rang eins. Gleichung~\eqref{eq:bell} ergibt $C=\operatorname{diag}(1,1)/\sqrt2$ mit Determinante $1/2$. Ein Produkt zweier Einzelzustände kann diese Amplituden nicht ergeben. Bei Messung in der Rechenbasis treten $00$ und $11$ je zur Hälfte auf.
 
 \subsection{Gatter direkt auf den Amplituden}
-Für ein Ein-Qubit-Gatter $G=(g_{uv})$ auf Qubit $k$ setzen wir $m=2^k$. Zu einem Basisindex $j$ mit Zielbit null gehört der Partner $j+m$ mit Zielbit eins. Die anderen Bits tragen zu beiden Indizes gleich viel bei. Damit genügt pro Paar die Rechnung
+Für ein Ein-Qubit-Gatter $G=(g_{uv})$ auf Qubit $k$ setzen wir $m=2^k$. Zum Basisindex $j$ mit Zielbit null gehört der Partner $j+m$ mit Zielbit eins. Alle anderen Bits stimmen überein. Für jedes solche Paar gilt wie bei Jones et al.~\cite[Gl.~(1)]{quest}
 \begin{equation}
  \begin{pmatrix} a'_j \\ a'_{j+m} \end{pmatrix}
  =
@@ -111,7 +111,7 @@ Bei $v^\dagger u\ne0$ minimiert $p=(v^\dagger u)/|v^\dagger u|$ diesen Ausdruck.
  d_j=\norm{u_j-pv_j}
  \label{eq:column}
 \end{equation}
-mit der Toleranz $10^{-9}$ verglichen. Die Rechnung endet bei der ersten Überschreitung. Die Toleranz bezieht sich auf die einzelnen Spalten in dieser gemeinsamen Phasenkonvention. Das Ergebnis ist ein numerisches Kriterium für kleine Schaltungen. Einen Überblick über weiterführende Methoden des Äquivalenzvergleichs geben Burgholzer und Wille~\cite{qcec}.
+mit der Toleranz $10^{-9}$ verglichen. Die Rechnung endet bei der ersten Überschreitung. Die Toleranz bezieht sich auf die einzelnen Spalten in dieser gemeinsamen Phasenkonvention. Burgholzer und Wille untersuchen, wie sich die Reversibilität der Gatter bei der Äquivalenzprüfung ausnutzen lässt und wie Simulationen Gegenbeispiele liefern~\cite{qcec}.
 
 \subsection{Eine Eingabe, die den Unterschied sichtbar macht}
 Bei $U=\id$ und $V=Z$ stimmen die Nullspalten überein, also $p=1$. Für die zweite Spalte ist $d_1=\norm{\ket1-(-\ket1)}=2$. Als isolierte Ausgangszustände unterscheiden sich $\ket1$ und $-\ket1$ nur um eine globale Phase. Qubi schlägt in diesem Fall die normierte Überlagerung $(\ket0+\ket1)/\sqrt2$ als Eingabe vor. Die Ausgaben der beiden Schaltungen sind dann $\ket+$ und $\ket-$, mithin orthogonal. Der Bericht unterscheidet den Spaltenabstand aus~\eqref{eq:column} vom Abstand für die ausgegebene Beispieleingabe, bei dem die optimale Phase erneut bestimmt wird.
@@ -120,13 +120,13 @@ Bei $U=\id$ und $V=Z$ stimmen die Nullspalten überein, also $p=1$. Für die zwe
 Die C-Implementierung in \texttt{src/kettrace\_verify.c} speichert zu jedem Zeitpunkt zwei Zustandsvektoren. Ein Gatter auf einem Vektor kostet $O(N)$ Operationen. Für $G$ Gatter in beiden Schaltungen zusammen und $N$ Eingaben benötigt der vollständige Vergleich $O((G+1)N^2)$ Zeit und $O(N)$ zusätzlichen Speicher für die Zustände. Die erste Version begrenzt den vollständigen Vergleich auf acht Qubits und einen einzelnen Zustandsverlauf auf 20. Simuliert werden reine Zustände und unitäre Operationen aus einem Teilumfang von OpenQASM~2~\cite{qasm}.
 
 \section{Drei-Qubit-Fouriertransformation}
-Die hier verwendete Fouriertransformation hat positives Vorzeichen im Exponenten~\cite{qft}. Für $N=8$ gilt
+Für die Fouriertransformation verwenden wir die Konvention von Nielsen und Chuang~\cite[Abschn.~5.1]{nielsen} mit positivem Vorzeichen im Exponenten. Dieselbe Definition verwendet die Qiskit-Dokumentation~\cite{qft}. Für $N=8$ gilt
 \begin{equation}
  F_8\ket j=\frac1{\sqrt8}\sum_{k=0}^{7}
                  \exp\!\left(\frac{2\pi\ii jk}{8}\right)\ket k .
  \label{eq:fourier}
 \end{equation}
-Der C-Test vergleicht alle 64 komplexen Matrixelemente aus der Gatterfolge mit Gleichung~\eqref{eq:fourier}. Tabelle~\ref{tab:qft} zeigt die Abfolge in der Referenzschaltung. Die letzte Vertauschung ordnet die Ausgabebits in der für~\eqref{eq:fourier} verwendeten Reihenfolge.
+Die Referenzschaltung in Tabelle~\ref{tab:qft} enthält alle drei kontrollierten Phasengatter der exakten Drei-Qubit-QFT. Coppersmith beschreibt diese Zerlegung und leitet daraus eine Näherung ab, bei der kleine kontrollierte Rotationen entfallen~\cite{coppersmith}. Die letzte Vertauschung ordnet die Ausgabebits wie in Gleichung~\eqref{eq:fourier}. Der C-Test vergleicht alle 64 komplexen Matrixelemente mit dieser Gleichung.
 \begin{table}[ht]
 \centering
 \caption{Zeitliche Abfolge der Gatter in \texttt{examples/qft3.qasm}.}
@@ -164,12 +164,13 @@ Für die Eingabe $\ket{001}$ haben alle Amplituden $u_k$ des Originals und $v_k$
 \begin{figure}[ht]
  \centering
  \IfFileExists{../build/qft-phase.pdf}
-   {\includegraphics[width=\linewidth]{../build/qft-phase.pdf}}
-   {\includegraphics[width=\linewidth]{qft-phase.png}}
+   {\includegraphics[width=.94\linewidth]{../build/qft-phase.pdf}}
+   {\includegraphics[width=.94\linewidth]{qft-phase.png}}
  \caption{Ausgabe für $\ket{001}$ bei $\theta=\pi/4$ und $\theta=\pi/8$. \textbf{a}~Die Wahrscheinlichkeiten beider Schaltungen fallen für alle acht Basiszustände bei $1/8$ zusammen. \textbf{b}~Phasendifferenz der geänderten gegenüber der ursprünglichen Schaltung, jeweils bezogen auf die Amplitude bei $k=0$. Für ungerade $k$ beträgt sie $-\pi/8$. Grundlage sind die vom C-Programm ausgegebenen Amplituden, ausgewertet mit \texttt{scripts/qft\_phase.py}.}
  \label{fig:phase}
 \end{figure}
 
+\begin{samepage}
 Mit $u$ als Originalausgabe und $v$ als Ausgabe der geänderten Schaltung gilt $u^\dagger v=(1+\mathrm e^{\ii\Delta})/2$. Dessen Betrag ist $\cos(\pi/16)$. Da die Nullspalte die gemeinsame Phase $p=1$ festlegt, ergeben die Kriterien~\eqref{eq:column} und~\eqref{eq:overlap} die folgenden Abstände.
 \begin{align}
  d_1 &= \frac{|1-\mathrm e^{\ii\Delta}|}{\sqrt2}
@@ -178,12 +179,18 @@ Mit $u$ als Originalausgabe und $v$ als Ausgabe der geänderten Schaltung gilt $
      &= \sqrt{2-2\cos(\pi/16)}
        =2\sin(\pi/32) \simeq 0{,}196034 .
 \end{align}
+\end{samepage}
 Für beide Werte stimmt die Ausgabe von \texttt{verify} mit der Herleitung auf sechs Nachkommastellen überein. Der geänderte Winkel ist damit schon für die einzelne Eingabe $\ket{001}$ nachweisbar, obwohl ihre acht Messwahrscheinlichkeiten den Fehler verdecken.
 
 \begin{thebibliography}{9}\small
-\bibitem{yanofsky} N. S. Yanofsky und M. A. Mannucci. \emph{Quantum Computing for Computer Scientists}. Cambridge University Press, 2008, Kap.~2, 4 und 5. \href{https://doi.org/10.1017/CBO9780511813887}{doi:10.1017/CBO9780511813887}.
+\setlength{\itemsep}{1pt}
+\bibitem{nielsen} M. A. Nielsen und I. L. Chuang. \emph{Quantum Computation and Quantum Information}. 10th Anniversary Edition, Cambridge University Press, 2010. \href{https://doi.org/10.1017/CBO9780511976667}{doi:10.1017/CBO9780511976667}.
+\bibitem{yanofsky} N. S. Yanofsky und M. A. Mannucci. \emph{Quantum Computing for Computer Scientists}. Cambridge University Press, 2008. \href{https://doi.org/10.1017/CBO9780511813887}{doi:10.1017/CBO9780511813887}.
+\bibitem{ramsey} N. F. Ramsey. \emph{A Molecular Beam Resonance Method with Separated Oscillating Fields}. Phys. Rev. \textbf{78}, 695--699 (1950). \href{https://doi.org/10.1103/PhysRev.78.695}{doi:10.1103/PhysRev.78.695}.
+\bibitem{quest} T. Jones, A. Brown, I. Bush und S. Benjamin. \emph{QuEST and High Performance Simulation of Quantum Computers}. Sci. Rep. \textbf{9}, 10736 (2019). \href{https://doi.org/10.1038/s41598-019-47174-9}{doi:10.1038/s41598-019-47174-9}.
+\bibitem{qcec} L. Burgholzer und R. Wille. \emph{Advanced Equivalence Checking for Quantum Circuits}. IEEE Trans. Comput.-Aided Design Integr. Circuits Syst. \textbf{40}, 1810--1824 (2021). \href{https://doi.org/10.1109/TCAD.2020.3032630}{doi:10.1109/TCAD.2020.3032630}.
 \bibitem{qasm} A. W. Cross, L. S. Bishop, J. A. Smolin und J. M. Gambetta. \emph{Open Quantum Assembly Language}. 2017. \href{https://arxiv.org/abs/1707.03429}{arXiv:1707.03429}.
-\bibitem{qcec} L. Burgholzer und R. Wille. \emph{Advanced Equivalence Checking for Quantum Circuits}. 2020. \href{https://arxiv.org/abs/2004.08420}{arXiv:2004.08420}.
 \bibitem{qft} IBM Quantum. \emph{QFTGate}. Definition der Quanten-Fouriertransformation im Qiskit SDK. \href{https://quantum.cloud.ibm.com/docs/en/api/qiskit/qiskit.circuit.library.QFTGate}{IBM Quantum Documentation}.
+\bibitem{coppersmith} D. Coppersmith. \emph{An Approximate Fourier Transform Useful in Quantum Factoring}. IBM Research Report RC~19642 (1994). \href{https://arxiv.org/abs/quant-ph/0201067}{arXiv:quant-ph/0201067} (2002).
 \end{thebibliography}
 \end{document}
